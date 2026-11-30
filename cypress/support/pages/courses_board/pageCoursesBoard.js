@@ -598,6 +598,14 @@ class Board {
 		cy.get("@cardWithTitle").should("be.visible");
 	}
 
+	seeCardWithBackgroundColorAtPosition(color, column, row) {
+		cy.get(`[data-testid="board-card-${column}-${row}"]`).should(
+			"have.css",
+			"background-color",
+			color
+		);
+	}
+
 	seeRichTextWithPatternAtPosition(patternText, row, column) {
 		const selector = `[data-testid="rich-text-display-${row}-${column}"]`;
 

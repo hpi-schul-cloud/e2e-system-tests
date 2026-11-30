@@ -141,6 +141,13 @@ Then(
 	}
 );
 
+Then(
+	"I see the card at position {string} {string} has the background color {string}",
+	(column, row, color) => {
+		board.seeCardWithBackgroundColorAtPosition(color, column, row);
+	}
+);
+
 Then("I see a web link with title {string}", (title) => {
 	board.seeWeblinkWithTitle(title);
 });
