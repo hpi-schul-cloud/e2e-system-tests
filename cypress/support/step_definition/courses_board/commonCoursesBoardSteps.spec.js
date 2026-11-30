@@ -141,6 +141,13 @@ Then(
 	}
 );
 
+Then(
+	"I see the heading {string} in the rich text element at position {string} {string}",
+	(headingText, row, column) => {
+		board.seeHeadingInRichTextAtPosition(headingText, row, column);
+	}
+);
+
 Then("I see a web link with title {string}", (title) => {
 	board.seeWeblinkWithTitle(title);
 });

@@ -616,6 +616,12 @@ class Board {
 		cy.get("@richTextWithPattern").should("be.visible");
 	}
 
+	seeHeadingInRichTextAtPosition(headingText, row, column) {
+		cy.get(`[data-testid="rich-text-display-${row}-${column}"]`)
+			.contains("h4, h5", headingText)
+			.should("be.visible");
+	}
+
 	seeWeblinkWithTitle(linkTitle) {
 		cy.get(Board.#boardLinkElement).contains(linkTitle);
 	}
