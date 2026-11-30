@@ -8,6 +8,10 @@ Feature: Board Import - To start the import of a board from a link
 
     Scenario Outline: Teacher starts a board import in a room
 
+        # pre-condition: admin enables the video conference for the school
+        Given I am logged in as a '<admin>' at '<namespace>'
+        Given admin enables video conference for the school in the school settings page
+
         # pre-condition: teacher logs in
         Given I am logged in as a '<teacher>' at '<namespace>'
         Given the board import API is available
@@ -41,6 +45,8 @@ Feature: Board Import - To start the import of a board from a link
         Then I see a card titled '<card_title>'
         Then I see a rich text element with pattern '<third_column_text>' at position '2' '0'
         Then I see the URL '<link_element_url>' in the element Link
+        Then I see the video conference element added in the card
+        Then I see the title '<video_conference_title>' in the video conference element
 
         # post-condition: teacher deletes room
         When I click on the breadcrumb to navigate to the room detail page
@@ -53,5 +59,5 @@ Feature: Board Import - To start the import of a board from a link
         # The checks expect the content of this TaskCards board. Do not change the board.
         @school_api_test
         Examples:
-            | teacher      | namespace | room_name            | link                                                                                                             | board_title   | first_column | third_column | card_title | third_column_text        | link_element_url |
-            | teacher1_nbc | nbc       | CypressAut Room Name | https://www.taskcards.de/#/board/793bed21-a8ac-4a26-910e-2c3305ac6c0d?token=0599256f-0bd0-498b-b231-1899dd79a644 | Test Pinboard | Green        | Red          | Foobar     | Picture + colors changed | https://fwu.de/  |
+            | admin      | teacher      | namespace | room_name            | link                                                                                                             | board_title   | first_column | third_column | card_title | third_column_text        | link_element_url | video_conference_title |
+            | admin1_nbc | teacher1_nbc | nbc       | CypressAut Room Name | https://www.taskcards.de/#/board/793bed21-a8ac-4a26-910e-2c3305ac6c0d?token=0599256f-0bd0-498b-b231-1899dd79a644 | Test Pinboard | Green        | Red          | Foobar     | Picture + colors changed | https://fwu.de/  | Video call             |
