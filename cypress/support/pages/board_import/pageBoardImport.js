@@ -7,6 +7,7 @@ class BoardImport {
 	static #importBoardButtonInRoom = '[data-testid="import-board-button"]';
 	static #importDialog = '[data-testid="board-import-dialog"]';
 	static #linkInput = '[data-testid="board-import-link"] input';
+	static #fileInput = '[data-testid="board-import-file"] input[type="file"]';
 	static #importButton = '[data-testid="board-import-dialog-confirm"]';
 	static #closeButton = '[data-testid="board-import-dialog-cancel"]';
 	static #jobStatus = '[data-testid="board-import-job-status"]';
@@ -89,6 +90,13 @@ class BoardImport {
 					expectedStatus
 				);
 			});
+	}
+
+	selectFileInBoardImportDialog(fileName) {
+		// Vuetify covers the native file input. `force` also skips the disabled check.
+		cy.get(BoardImport.#fileInput)
+			.should("not.be.disabled")
+			.selectFile(`cypress/fixtures/${fileName}`, { force: true });
 	}
 }
 export default BoardImport;
