@@ -40,9 +40,9 @@ Feature: Board Import - To start the import of a board from a link
         When I click on the board '<board_title>' in the room
         Then I see the page board details
         Then I see my room board is named '<board_title>'
+        Then I see a card titled '<card_title>'
         Then I see a column with title '<first_column>' at position '0'
         Then I see a column with title '<third_column>' at position '2'
-        Then I see a card titled '<card_title>'
         Then I see a rich text element with pattern '<third_column_text>' at position '2' '0'
         Then I see the URL '<link_element_url>' in the element Link
         Then I see the card at position '2' '0' has the background color '<third_column_card_color>'
