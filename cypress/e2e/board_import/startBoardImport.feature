@@ -50,6 +50,8 @@ Feature: Board Import - To start the import of a board from a link
         Then I see the video conference element added in the card
         Then I see the title '<video_conference_title>' in the video conference element
         Then I see the heading '<heading>' in the card titled '<heading_card_title>'
+        Then I see the file type Image in the card
+        Then I see the file '<pdf_file_name>' in a file element of the card
 
         # post-condition: teacher deletes room
         When I click on the breadcrumb to navigate to the room detail page
@@ -62,5 +64,5 @@ Feature: Board Import - To start the import of a board from a link
         # The checks expect the content of this TaskCards board. Do not change the board.
         @school_api_test
         Examples:
-            | admin      | teacher      | namespace | room_name            | link                                                                                                             | board_title   | first_column | third_column | card_title | third_column_text        | link_element_url | third_column_card_color | video_conference_title | heading_card_title | heading |
-            | admin1_nbc | teacher1_nbc | nbc       | CypressAut Room Name | https://www.taskcards.de/#/board/793bed21-a8ac-4a26-910e-2c3305ac6c0d?token=0599256f-0bd0-498b-b231-1899dd79a644 | Test Pinboard | Green        | Red          | Foobar     | Picture + colors changed | https://fwu.de/  | rgb(251, 233, 231)      | Video call             | Rich text          | H1      |
+            | admin      | teacher      | namespace | room_name            | link                                                                                                             | board_title   | first_column | third_column | card_title | third_column_text        | link_element_url | third_column_card_color | video_conference_title | heading_card_title | heading | pdf_file_name   |
+            | admin1_nbc | teacher1_nbc | nbc       | CypressAut Room Name | https://www.taskcards.de/#/board/793bed21-a8ac-4a26-910e-2c3305ac6c0d?token=0599256f-0bd0-498b-b231-1899dd79a644 | Test Pinboard | Green        | Red          | Foobar     | Picture + colors changed | https://fwu.de/  | rgb(251, 233, 231)      | Video call             | Rich text          | H1      | FWU Katalog.pdf |
