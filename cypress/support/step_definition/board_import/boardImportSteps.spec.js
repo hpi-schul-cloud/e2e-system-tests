@@ -40,3 +40,7 @@ When("I click on the button Close in the board import dialog", () => {
 When("I reload the page", () => {
 	boardImport.reloadPage();
 });
+
+When("I select the file {string} in the board import dialog", (fileName) => {
+	boardImport.selectFileInBoardImportDialog(fileName);
+});
