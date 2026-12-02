@@ -127,6 +127,10 @@ Then("I see the board {string} at position {string}", (boardTitle, position) => 
 	roomBoards.verifyBoardAtPosition(boardTitle, position);
 });
 
+When("I click on the board {string} in the room", (boardTitle) => {
+	roomBoards.clickOnBoardInRoom(boardTitle);
+});
+
 Then("I see the card titled {string} on the target board", (cardTitle) => {
 	roomBoards.verifyCardPresentOnTargetBoard(cardTitle);
 });
@@ -443,6 +447,10 @@ When("I enter text in the textbox Caption {string}", (captionText) => {
 
 Then("I see the file type PDF is uploaded in the card", () => {
 	roomBoards.verifyPdfUploaded();
+});
+
+Then("I see the file {string} in a file element of the card", (fileName) => {
+	roomBoards.seeFileNameInFileElement(fileName);
 });
 
 Then("I see the empty file element in the card", () => {
