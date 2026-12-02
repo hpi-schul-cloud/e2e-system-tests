@@ -598,8 +598,16 @@ class Board {
 		cy.get("@cardWithTitle").should("be.visible");
 	}
 
-	seeRichTextWithPatternAtPosition(patternText, row, column) {
-		const selector = `[data-testid="rich-text-display-${row}-${column}"]`;
+	seeCardWithBackgroundColorAtPosition(color, columnIndex, rowIndex) {
+		cy.get(`[data-testid="board-card-${columnIndex}-${rowIndex}"]`).should(
+			"have.css",
+			"background-color",
+			color
+		);
+	}
+
+	seeRichTextWithPatternAtPosition(patternText, columnIndex, elementIndex) {
+		const selector = `[data-testid="rich-text-display-${columnIndex}-${elementIndex}"]`;
 
 		cy.get(selector).then((element) => {
 			const text = element.text().trim();
@@ -614,6 +622,15 @@ class Board {
 		});
 
 		cy.get("@richTextWithPattern").should("be.visible");
+	}
+
+	seeHeadingInCardWithTitle(headingText, cardTitle) {
+		cy.get(Board.#cardTitle)
+			.filter((_, element) => element.textContent.trim() === cardTitle)
+			.closest('[data-testid^="board-card-"]')
+			.find('[data-testid^="rich-text-display-"] h4')
+			.filter((_, element) => element.textContent.trim() === headingText)
+			.should("be.visible");
 	}
 
 	seeWeblinkWithTitle(linkTitle) {

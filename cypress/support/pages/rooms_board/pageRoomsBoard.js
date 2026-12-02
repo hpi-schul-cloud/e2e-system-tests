@@ -648,9 +648,9 @@ class RoomBoards {
 	}
 
 	verifyLinkURLInLinkElement(expectedURL) {
-		cy.get(RoomBoards.#linkElementOnCard)
-			.should("be.visible")
-			.and("have.attr", "href", expectedURL);
+		cy.get(`${RoomBoards.#linkElementOnCard}[href="${expectedURL}"]`).should(
+			"be.visible"
+		);
 	}
 
 	verifyEmptyLinkElement() {
@@ -1249,12 +1249,13 @@ class RoomBoards {
 
 	verifyTitleInVideoConferenceElement(expectedTitle) {
 		cy.get(RoomBoards.#videoConferenceElement)
+			.scrollIntoView()
 			.should("be.visible")
 			.and("contain", expectedTitle);
 	}
 
 	verifyVideoConferenceElementAddedInCard() {
-		cy.get(RoomBoards.#videoConferenceElement).should("be.visible");
+		cy.get(RoomBoards.#videoConferenceElement).scrollIntoView().should("be.visible");
 	}
 
 	clickVideoConferenceElementInCard() {
