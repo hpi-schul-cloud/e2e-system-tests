@@ -151,7 +151,26 @@ Then(
 Then(
 	"I see the heading {string} in the card titled {string}",
 	(headingText, cardTitle) => {
-		board.seeHeadingInCardWithTitle(headingText, cardTitle);
+		board.seeRichTextElementInCardWithTitle("h4", headingText, cardTitle);
+	}
+);
+
+Then(
+	"I see the list item {string} in a {string} list in the card titled {string}",
+	(itemText, listKind, cardTitle) => {
+		const listSelectors = { bulleted: "ul li", numbered: "ol li" };
+		board.seeRichTextElementInCardWithTitle(
+			listSelectors[listKind],
+			itemText,
+			cardTitle
+		);
+	}
+);
+
+Then(
+	"I see the image {string} in a file element of the card titled {string}",
+	(fileName, cardTitle) => {
+		board.seeImageWithNameInCardWithTitle(fileName, cardTitle);
 	}
 );
 

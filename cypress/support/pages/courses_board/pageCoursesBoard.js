@@ -50,6 +50,8 @@ class Board {
 	static #ckEditorText = '[data-testid="rich-text-edit-0-0"]';
 	static #cardTitle = '[data-testid="card-title"]';
 	static #boardLinkElement = '[data-testid="board-link-element"]';
+	static #imageInFileElement =
+		'[data-testid="board-file-element"] [data-testid="image-thumbnail-in-card"] img';
 	static #fixedExportFolderInfo = '[data-testid="cartridge-export-folder-info"]';
 	static #exportInfoPoint3 = '[data-testid="export-options-info-point3"]';
 	static #exportInfoPoint4Sub4 = '[data-testid="export-options-info-point4-sub4"]';
@@ -620,13 +622,32 @@ class Board {
 			.should("be.visible");
 	}
 
-	seeHeadingInCardWithTitle(headingText, cardTitle) {
-		cy.get(Board.#cardTitle)
-			.filter((_, element) => element.textContent.trim() === cardTitle)
-			.closest('[data-testid^="board-card-"]')
-			.find('[data-testid^="rich-text-display-"] h4')
-			.filter((_, element) => element.textContent.trim() === headingText)
+	seeRichTextElementInCardWithTitle(elementSelector, text, cardTitle) {
+		this.getCardWithTitle(cardTitle)
+			.find(`[data-testid^="rich-text-display-"] ${elementSelector}`)
+			.filter((_, element) => element.textContent.trim() === text)
+			.first()
+			.scrollIntoView()
 			.should("be.visible");
+	}
+
+	seeImageWithNameInCardWithTitle(fileName, cardTitle) {
+		// An image with a preview shows no file name. The default alternative text contains it.
+		this.getCardWithTitle(cardTitle)
+			.find(Board.#imageInFileElement)
+			.filter((_, element) => element.alt.includes(fileName))
+			.scrollIntoView()
+			.should("be.visible")
+			.and(($img) => {
+				expect($img[0].naturalWidth).to.be.greaterThan(0);
+			});
+	}
+
+	getCardWithTitle(cardTitle) {
+		return cy
+			.get(Board.#cardTitle)
+			.filter((_, element) => element.textContent.trim() === cardTitle)
+			.closest('[data-testid^="board-card-"]');
 	}
 
 	seeWeblinkWithTitle(linkTitle) {
