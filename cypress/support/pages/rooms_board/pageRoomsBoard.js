@@ -879,7 +879,9 @@ class RoomBoards {
 		cy.contains(
 			`${RoomBoards.#fileElementSelector} ${RoomBoards.#titleOnCardElement}`,
 			fileName
-		).should("be.visible");
+		)
+			.scrollIntoView()
+			.should("be.visible");
 	}
 
 	verifyEmptyFileElement() {
