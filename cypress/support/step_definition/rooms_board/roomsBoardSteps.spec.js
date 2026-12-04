@@ -449,6 +449,10 @@ Then("I see the file type PDF is uploaded in the card", () => {
 	roomBoards.verifyPdfUploaded();
 });
 
+Then("I see the file {string} in a file element of the card", (fileName) => {
+	roomBoards.seeFileNameInFileElement(fileName);
+});
+
 Then("I see the empty file element in the card", () => {
 	roomBoards.verifyEmptyFileElement();
 });
