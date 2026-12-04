@@ -37,14 +37,14 @@ Feature: Board Import - To start the import of a board from a Padlet link
         Then I see the board import job has the status 'finished' within 90 seconds
         When I click on the button Close in the board import dialog
 
-        # teacher sees one column for each section of the Padlet with the view Columns
+        # teacher sees the columns and a card of the Padlet with the view Columns
         When I reload the page
         When I click on the board '<columns_board_title>' in the room
         Then I see the page board details
         Then I see my room board is named '<columns_board_title>'
+        Then I see a card titled '<columns_card_title>'
         Then I see a column with title '<first_column>' at position '0'
         Then I see a column with title '<third_column>' at position '2'
-        Then I see a card titled '<columns_card_title>'
 
         # teacher sees the cards, the text and the colour of the Padlet with the view Wall
         When I click on the breadcrumb to navigate to the room detail page
