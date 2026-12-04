@@ -46,7 +46,7 @@ Feature: Board Import - To start the import of a board from a Padlet link
         Then I see a column with title '<first_column>' at position '0'
         Then I see a column with title '<third_column>' at position '2'
 
-        # teacher sees the cards, the text and the colour of the Padlet with the view Wall
+        # teacher sees the cards, the text, the colour, the image and the link of the Padlet with the view Wall
         When I click on the breadcrumb to navigate to the room detail page
         When I click on the board '<wall_board_title>' in the room
         Then I see the page board details
@@ -54,6 +54,8 @@ Feature: Board Import - To start the import of a board from a Padlet link
         Then I see a card titled '<wall_card_title>'
         Then I see a rich text element with pattern '<wall_text>' at position '0' '0'
         Then I see the card at position '0' '4' has the background color '<wall_card_color>'
+        Then I see the image '<wall_image_name>' in a file element of the card titled '<wall_card_title>'
+        Then I see the URL '<wall_link_url>' in the element Link
 
         # post-condition: teacher deletes room
         When I click on the breadcrumb to navigate to the room detail page
@@ -66,5 +68,5 @@ Feature: Board Import - To start the import of a board from a Padlet link
         # The checks expect the content of these Padlets. Do not change them.
         @school_api_test
         Examples:
-            | teacher      | namespace | room_name            | columns_link                                                                                 | columns_board_title                          | first_column | third_column | columns_card_title | wall_link                                                  | wall_board_title | wall_card_title | wall_text | wall_card_color    |
-            | teacher1_nbc | nbc       | CypressAut Room Name | https://padlet.com/eliaskeis/my-supercalifragilisticexpialidocious-padlet-s025kpuw3zlaz14xz0s1 | My supercalifragilisticexpialidocious padlet | Bilders      | Leer         | Falleros           | https://padlet.com/eliaskeis/test-wall-s025kppyrqcsvl7gu4on | Test Wall        | Oopsie          | Oh no!    | rgb(251, 233, 231) |
+            | teacher      | namespace | room_name            | columns_link                                                                                 | columns_board_title                          | first_column | third_column | columns_card_title | wall_link                                                  | wall_board_title | wall_card_title | wall_text | wall_card_color    | wall_image_name | wall_link_url   |
+            | teacher1_nbc | nbc       | CypressAut Room Name | https://padlet.com/eliaskeis/my-supercalifragilisticexpialidocious-padlet-s025kpuw3zlaz14xz0s1 | My supercalifragilisticexpialidocious padlet | Bilders      | Leer         | Falleros           | https://padlet.com/eliaskeis/test-wall-s025kppyrqcsvl7gu4on | Test Wall        | Oopsie          | Oh no!    | rgb(251, 233, 231) | img1.jpg        | https://fwu.de/ |
