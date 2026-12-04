@@ -50,6 +50,7 @@ class Board {
 	static #ckEditorText = '[data-testid="rich-text-edit-0-0"]';
 	static #cardTitle = '[data-testid="card-title"]';
 	static #boardLinkElement = '[data-testid="board-link-element"]';
+	static #etherpadElement = '[data-testid="collaborative-text-editor-element"]';
 	static #imageInFileElement =
 		'[data-testid="board-file-element"] [data-testid="image-thumbnail-in-card"] img';
 	static #videoInFileElement =
@@ -643,6 +644,20 @@ class Board {
 			.and(($img) => {
 				expect($img[0].naturalWidth).to.be.greaterThan(0);
 			});
+	}
+
+	seeEtherpadElementInCardWithTitle(cardTitle) {
+		this.getCardWithTitle(cardTitle)
+			.find(Board.#etherpadElement)
+			.scrollIntoView()
+			.should("be.visible");
+	}
+
+	seeLinkElementWithAddressInCardWithTitle(address, cardTitle) {
+		this.getCardWithTitle(cardTitle)
+			.find(`${Board.#boardLinkElement}[href="${address}"]`)
+			.scrollIntoView()
+			.should("be.visible");
 	}
 
 	getCardWithTitle(cardTitle) {

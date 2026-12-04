@@ -174,6 +174,17 @@ Then(
 	}
 );
 
+Then("I see an Etherpad element in the card titled {string}", (cardTitle) => {
+	board.seeEtherpadElementInCardWithTitle(cardTitle);
+});
+
+Then(
+	"I see a link element with the address {string} in the card titled {string}",
+	(address, cardTitle) => {
+		board.seeLinkElementWithAddressInCardWithTitle(address, cardTitle);
+	}
+);
+
 Then("I see the video {string} in a file element of the card", (fileName) => {
 	board.seeVideoWithNameInFileElement(fileName);
 });
