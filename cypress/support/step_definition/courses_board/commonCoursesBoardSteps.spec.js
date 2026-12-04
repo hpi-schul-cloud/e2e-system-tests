@@ -174,6 +174,10 @@ Then(
 	}
 );
 
+Then("I see the video {string} in a file element of the card", (fileName) => {
+	board.seeVideoWithNameInFileElement(fileName);
+});
+
 Then("I see a web link with title {string}", (title) => {
 	board.seeWeblinkWithTitle(title);
 });

@@ -52,6 +52,8 @@ class Board {
 	static #boardLinkElement = '[data-testid="board-link-element"]';
 	static #imageInFileElement =
 		'[data-testid="board-file-element"] [data-testid="image-thumbnail-in-card"] img';
+	static #videoInFileElement =
+		'[data-testid="board-file-element"] [data-testid="video-thumbnail-in-card"]';
 	static #fixedExportFolderInfo = '[data-testid="cartridge-export-folder-info"]';
 	static #exportInfoPoint3 = '[data-testid="export-options-info-point3"]';
 	static #exportInfoPoint4Sub4 = '[data-testid="export-options-info-point4-sub4"]';
@@ -648,6 +650,13 @@ class Board {
 			.get(Board.#cardTitle)
 			.filter((_, element) => element.textContent.trim() === cardTitle)
 			.closest('[data-testid^="board-card-"]');
+	}
+
+	seeVideoWithNameInFileElement(fileName) {
+		// A video shows no file name. The label of the player is the file name.
+		cy.get(Board.#videoInFileElement)
+			.filter((_, element) => element.getAttribute("aria-label") === fileName)
+			.should("exist");
 	}
 
 	seeWeblinkWithTitle(linkTitle) {
