@@ -344,6 +344,10 @@ class RoomBoards {
 			.and("contain.text", boardTitle);
 	}
 
+	clickOnBoardInRoom(boardTitle) {
+		cy.contains('[data-testid^="board-grid-title-"]', boardTitle).click();
+	}
+
 	clickOnConfirmOnModalForDeletion() {
 		cy.get(RoomBoards.#deleteFileDialogConfirm).click();
 	}
@@ -644,9 +648,9 @@ class RoomBoards {
 	}
 
 	verifyLinkURLInLinkElement(expectedURL) {
-		cy.get(RoomBoards.#linkElementOnCard)
-			.should("be.visible")
-			.and("have.attr", "href", expectedURL);
+		cy.get(`${RoomBoards.#linkElementOnCard}[href="${expectedURL}"]`).should(
+			"be.visible"
+		);
 	}
 
 	verifyEmptyLinkElement() {
@@ -728,8 +732,8 @@ class RoomBoards {
 	enterTextInTextElement(text) {
 		// CKEditor to be available before proceeding the test
 		cy.get(RoomBoards.#inputTextFieldCard, { timeout: 10000 })
-			.click("bottomRight")
-			.should("be.visible");
+			.should("be.visible")
+			.click("center");
 
 		// Assert that the CKEditor toolbar becomes visible
 		cy.get(RoomBoards.#inlineCkToolbar).should("exist").and("be.visible");
@@ -869,6 +873,15 @@ class RoomBoards {
 
 	verifyPdfUploaded() {
 		cy.get(RoomBoards.#titleOnCardElement).should("be.visible");
+	}
+
+	seeFileNameInFileElement(fileName) {
+		cy.contains(
+			`${RoomBoards.#fileElementSelector} ${RoomBoards.#titleOnCardElement}`,
+			fileName
+		)
+			.scrollIntoView()
+			.should("be.visible");
 	}
 
 	verifyEmptyFileElement() {
@@ -1245,12 +1258,13 @@ class RoomBoards {
 
 	verifyTitleInVideoConferenceElement(expectedTitle) {
 		cy.get(RoomBoards.#videoConferenceElement)
+			.scrollIntoView()
 			.should("be.visible")
 			.and("contain", expectedTitle);
 	}
 
 	verifyVideoConferenceElementAddedInCard() {
-		cy.get(RoomBoards.#videoConferenceElement).should("be.visible");
+		cy.get(RoomBoards.#videoConferenceElement).scrollIntoView().should("be.visible");
 	}
 
 	clickVideoConferenceElementInCard() {

@@ -136,10 +136,47 @@ Then("I see a card with title {string}", (title) => {
 
 Then(
 	"I see a rich text element with pattern {string} at position {string} {string}",
-	(patternText, row, column) => {
-		board.seeRichTextWithPatternAtPosition(patternText, row, column);
+	(patternText, columnIndex, elementIndex) => {
+		board.seeRichTextWithPatternAtPosition(patternText, columnIndex, elementIndex);
 	}
 );
+
+Then(
+	"I see the card at position {string} {string} has the background color {string}",
+	(columnIndex, rowIndex, color) => {
+		board.seeCardWithBackgroundColorAtPosition(color, columnIndex, rowIndex);
+	}
+);
+
+Then(
+	"I see the heading {string} in the card titled {string}",
+	(headingText, cardTitle) => {
+		board.seeRichTextElementInCardWithTitle("h4", headingText, cardTitle);
+	}
+);
+
+Then(
+	"I see the list item {string} in a {string} list in the card titled {string}",
+	(itemText, listKind, cardTitle) => {
+		const listSelectors = { bulleted: "ul li", numbered: "ol li" };
+		board.seeRichTextElementInCardWithTitle(
+			listSelectors[listKind],
+			itemText,
+			cardTitle
+		);
+	}
+);
+
+Then(
+	"I see the image {string} in a file element of the card titled {string}",
+	(fileName, cardTitle) => {
+		board.seeImageWithNameInCardWithTitle(fileName, cardTitle);
+	}
+);
+
+Then("I see the video {string} in a file element of the card", (fileName) => {
+	board.seeVideoWithNameInFileElement(fileName);
+});
 
 Then("I see a web link with title {string}", (title) => {
 	board.seeWeblinkWithTitle(title);

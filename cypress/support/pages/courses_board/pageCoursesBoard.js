@@ -50,6 +50,10 @@ class Board {
 	static #ckEditorText = '[data-testid="rich-text-edit-0-0"]';
 	static #cardTitle = '[data-testid="card-title"]';
 	static #boardLinkElement = '[data-testid="board-link-element"]';
+	static #imageInFileElement =
+		'[data-testid="board-file-element"] [data-testid="image-thumbnail-in-card"] img';
+	static #videoInFileElement =
+		'[data-testid="board-file-element"] [data-testid="video-thumbnail-in-card"]';
 	static #fixedExportFolderInfo = '[data-testid="cartridge-export-folder-info"]';
 	static #exportInfoPoint3 = '[data-testid="export-options-info-point3"]';
 	static #exportInfoPoint4Sub4 = '[data-testid="export-options-info-point4-sub4"]';
@@ -575,18 +579,16 @@ class Board {
 	seeColumnWithTitle(columnName, position) {
 		const selector = `[data-testid="column-title-${position}"]`;
 
-		cy.get(selector).then((element) => {
-			// compare exact text (same logic as your original)
-			if (element.text().trim() === columnName) {
-				cy.wrap(element).as("columnWithTitle");
-			} else {
-				throw new Error(
-					`Expected column title "${columnName}" at position ${position}, but got "${element.text().trim()}".`
-				);
-			}
-		});
-
-		cy.get("@columnWithTitle").should("be.visible");
+		cy.get(selector)
+			.should((element) => {
+				expect(
+					element.text().trim(),
+					`column title at position ${position}`
+				).to.equal(columnName);
+			})
+			// The board scrolls horizontally, so columns to the right are clipped until scrolled to.
+			.scrollIntoView()
+			.should("be.visible");
 	}
 
 	seeCardWithTitle(cardName) {
@@ -598,22 +600,63 @@ class Board {
 		cy.get("@cardWithTitle").should("be.visible");
 	}
 
-	seeRichTextWithPatternAtPosition(patternText, row, column) {
-		const selector = `[data-testid="rich-text-display-${row}-${column}"]`;
+	seeCardWithBackgroundColorAtPosition(color, columnIndex, rowIndex) {
+		cy.get(`[data-testid="board-card-${columnIndex}-${rowIndex}"]`).should(
+			"have.css",
+			"background-color",
+			color
+		);
+	}
 
-		cy.get(selector).then((element) => {
-			const text = element.text().trim();
+	seeRichTextWithPatternAtPosition(patternText, columnIndex, elementIndex) {
+		const selector = `[data-testid="rich-text-display-${columnIndex}-${elementIndex}"]`;
 
-			if (text.includes(patternText)) {
-				cy.wrap(element).as("richTextWithPattern");
-			} else {
-				throw new Error(
-					`Expected text "${patternText}" in ${selector}, but got: "${text}"`
-				);
-			}
-		});
+		// The selector matches the element at this index in every card of the column.
+		// scrollIntoView does not scroll the board sideways, so check the column title first.
+		cy.get(selector)
+			.should((elements) => {
+				const texts = [...elements].map((element) => element.textContent.trim());
+				expect(texts.join(" | "), selector).to.include(patternText);
+			})
+			.filter((_, element) => element.textContent.includes(patternText))
+			.first()
+			.scrollIntoView()
+			.should("be.visible");
+	}
 
-		cy.get("@richTextWithPattern").should("be.visible");
+	seeRichTextElementInCardWithTitle(elementSelector, text, cardTitle) {
+		this.getCardWithTitle(cardTitle)
+			.find(`[data-testid^="rich-text-display-"] ${elementSelector}`)
+			.filter((_, element) => element.textContent.trim() === text)
+			.first()
+			.scrollIntoView()
+			.should("be.visible");
+	}
+
+	seeImageWithNameInCardWithTitle(fileName, cardTitle) {
+		// An image with a preview shows no file name. The default alternative text contains it.
+		this.getCardWithTitle(cardTitle)
+			.find(Board.#imageInFileElement)
+			.filter((_, element) => element.alt.includes(fileName))
+			.scrollIntoView()
+			.should("be.visible")
+			.and(($img) => {
+				expect($img[0].naturalWidth).to.be.greaterThan(0);
+			});
+	}
+
+	getCardWithTitle(cardTitle) {
+		return cy
+			.get(Board.#cardTitle)
+			.filter((_, element) => element.textContent.trim() === cardTitle)
+			.closest('[data-testid^="board-card-"]');
+	}
+
+	seeVideoWithNameInFileElement(fileName) {
+		// A video shows no file name. The label of the player is the file name.
+		cy.get(Board.#videoInFileElement)
+			.filter((_, element) => element.getAttribute("aria-label") === fileName)
+			.should("exist");
 	}
 
 	seeWeblinkWithTitle(linkTitle) {
