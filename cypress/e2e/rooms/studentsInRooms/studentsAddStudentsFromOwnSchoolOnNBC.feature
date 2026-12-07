@@ -132,8 +132,8 @@ Feature: Rooms - Students can only add students from their own classes to a room
         Then I see the detail page of room '<room_name>'
         When I click on three dot menu in room page
         When I select the three dot menu action 'delete'
-        Then I see confirmation modal for deleting the room
-        When I click on delete button in confirmation modal
+        Then I see the notification that the room is being deleted
+        When I close the notification to delete the room at once
         Then I do not see '<room_name>' on room overview page
 
         @school_api_test

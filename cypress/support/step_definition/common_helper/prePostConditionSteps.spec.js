@@ -302,8 +302,7 @@ Given("the room {string} at position {string} is deleted", (roomName, position) 
 	rooms.seeRoomDetailPage(roomName);
 	rooms.openThreeDotMenuForRoom();
 	rooms.clickOnKebabMenuAction("delete");
-	rooms.seeConfirmationModalForRoomDeletion();
-	rooms.clickDeleteInConfirmationModal();
+	rooms.deleteRoomNowFromNotification();
 	rooms.roomIsNotVisibleOnOverviewPage(roomName);
 });
 

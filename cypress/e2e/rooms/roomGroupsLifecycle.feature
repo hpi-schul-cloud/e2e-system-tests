@@ -41,7 +41,7 @@ Feature: Rooms - Create, rename and delete personal room groups
         Then I see the room group 'CypressAut Deutsch'
         Then I do not see the room group 'CypressAut Informatik'
 
-        # SVSDEV-529: confirmation, cancel, rooms return to ungrouped, do-not-ask-again, restore
+        # SVSDEV-529: confirmation, cancel, rooms return to ungrouped, do-not-ask-again
         When I move the room 'CypressAut Group Room A' to section 'CypressAut Deutsch' using the room menu
         Then I see the room 'CypressAut Group Room A' in section 'CypressAut Deutsch'
         When I choose 'delete' in the menu of room group 'CypressAut Deutsch'
@@ -57,14 +57,10 @@ Feature: Rooms - Create, rename and delete personal room groups
         When I choose 'delete' in the menu of the room group with '100' characters
         Then I do not see the dialog to delete a room group
         Then I do not see a room group with '100' characters
-        When I restore the confirmation for deleting room groups
-        Given a room group named 'CypressAut Temp' exists
-        When I choose 'delete' in the menu of room group 'CypressAut Temp'
-        Then I see the dialog to delete a room group
-        When I confirm the delete group dialog
         Then I do not see an error alert on the rooms overview
 
-        # post-condition
+        # post-condition: the page menu no longer offers to ask again (SVSDEV-583), the other features expect the dialog
+        When the confirmation for deleting room groups is switched on again
         Then I delete all rooms whose names start with 'CypressAut Group Room'
 
         @localhost_test

@@ -25,7 +25,7 @@ Feature: Rooms - Organise many rooms efficiently and undo changes
         Given a room group named 'CypressAut Deutsch' exists
 
         # move several rooms at once
-        When I start selecting rooms from the rooms menu
+        When I start selecting rooms
         When I select the room 'CypressAut Group Room A'
         When I select the room 'CypressAut Group Room B'
         Then I see '2' selected rooms

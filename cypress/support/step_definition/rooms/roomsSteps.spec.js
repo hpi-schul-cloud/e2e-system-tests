@@ -169,8 +169,12 @@ When("I click on three dot menu in room page", () => {
 	rooms.openThreeDotMenuForRoom();
 });
 
-Then("I see confirmation modal for deleting the room", () => {
-	rooms.seeConfirmationModalForRoomDeletion();
+Then("I see the notification that the room is being deleted", () => {
+	rooms.seeRoomDeletionNotification();
+});
+
+When("I close the notification to delete the room at once", () => {
+	rooms.deleteRoomNowFromNotification();
 });
 
 Then("I see modal Add participants", () => {

@@ -20,7 +20,7 @@ Feature: Rooms - Browsing grouped rooms never changes the saved arrangement
         When I open and cancel the move dialog of room 'CypressAut Group Room A'
         When I click on Add group on the rooms overview
         When I cancel the group name dialog
-        When I start selecting rooms from the rooms menu
+        When I start selecting rooms
         When I select and deselect the room 'CypressAut Group Room A'
         When I leave the room selection
         When I reload the rooms overview

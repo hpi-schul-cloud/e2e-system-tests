@@ -1,5 +1,21 @@
 "use strict";
 
+// Every section, the ungrouped one included, carries data-group-id; their DOM order is the page order.
+const sectionPositions = ($sections, groupName) => {
+	const sections = $sections.toArray();
+	return {
+		ungrouped: sections.findIndex(
+			(section) => section.getAttribute("data-testid") === "room-group-ungrouped"
+		),
+		group: sections.findIndex(
+			(section) =>
+				section
+					.querySelector('[data-testid="room-group-title"]')
+					?.textContent.trim() === groupName
+		),
+	};
+};
+
 class RoomGroups {
 	static #ungroupedSection = '[data-testid="room-group-ungrouped"]';
 	static #namedSection = "[data-group-id]";
@@ -10,7 +26,6 @@ class RoomGroups {
 	static #groupMenu = '[data-testid="room-group-menu"]';
 	static #groupGrid = '[data-testid="room-group-grid"]';
 	static #groupEmptyHint = '[data-testid="room-group-empty"]';
-	static #addGroupButton = '[data-testid="room-group-add"]';
 	static #nameInput = '[data-testid="room-group-name-input"]';
 	static #nameDialogConfirm = '[data-testid="room-group-name-dialog-confirm"]';
 	static #nameDialogCancel = '[data-testid="room-group-name-dialog-cancel"]';
@@ -22,8 +37,11 @@ class RoomGroups {
 	static #roomCardMenu = '[data-testid="room-card-menu"]';
 	static #moveDialogConfirm = '[data-testid="room-move-dialog-confirm"]';
 	static #roomsMenu = '[data-testid="rooms-menu"]';
-	static #restoreConfirmation =
-		'[data-testid="rooms-menu-restore-group-delete-confirmation"]';
+	static #selectionStart = '[data-testid="room-selection-start"]';
+	static #selectionCount = '[data-testid="room-selection-count"]';
+	static #selectionMove = '[data-testid="room-selection-move"]';
+	static #selectionEnd = '[data-testid="room-selection-end"]';
+	static #groupSelectAll = '[data-testid="room-group-select-all"]';
 	static #alertMessage = '[data-testid="alert-text"]';
 
 	getGroupSection(groupName) {
@@ -46,13 +64,8 @@ class RoomGroups {
 	}
 
 	clickAddGroup() {
-		// While no group exists, the first-run line offers the add action instead of the bottom row.
-		cy.get(
-			`${RoomGroups.#addGroupButton}, [data-testid="room-groups-onboarding-add"]`
-		)
-			.filter(":visible")
-			.first()
-			.click();
+		cy.get('[data-testid="rooms-menu"]').click();
+		cy.get('[data-testid="rooms-menu-add-group"]').should("be.visible").click();
 	}
 
 	enterGroupName(groupName) {
@@ -147,24 +160,55 @@ class RoomGroups {
 		cy.get(RoomGroups.#deleteCancel).click();
 	}
 
-	toggleGroup(groupName) {
-		this.getGroupSection(groupName).find(RoomGroups.#groupToggle).click();
+	// The section name "Ungrouped" addresses the section of rooms without a group ("Nicht gruppiert").
+	toggleGroup(sectionName) {
+		this.getSection(sectionName).find(RoomGroups.#groupToggle).click();
 	}
 
-	seeGroupCollapsed(groupName) {
-		this.getGroupSection(groupName)
+	seeGroupCollapsed(sectionName) {
+		this.getSection(sectionName)
 			.find(RoomGroups.#groupToggle)
 			.should("have.attr", "aria-expanded", "false");
-		this.getGroupSection(groupName).should(($section) => {
+		this.getSection(sectionName).should(($section) => {
 			const visibleCards = $section.find(RoomGroups.#roomCard).filter(":visible");
 			expect(visibleCards).to.have.length(0);
 		});
 	}
 
-	seeGroupExpanded(groupName) {
-		this.getGroupSection(groupName)
+	seeGroupExpanded(sectionName) {
+		this.getSection(sectionName)
 			.find(RoomGroups.#groupToggle)
 			.should("have.attr", "aria-expanded", "true");
+	}
+
+	seeGroupAboveUngrouped(groupName) {
+		cy.get(RoomGroups.#namedSection).should(($sections) => {
+			const positions = sectionPositions($sections, groupName);
+			expect(positions.ungrouped, "ungrouped section").to.be.greaterThan(-1);
+			expect(positions.group, `section "${groupName}"`).to.be.within(
+				0,
+				positions.ungrouped - 1
+			);
+		});
+	}
+
+	// Uses "move up" from the group menu as often as needed, so other groups of the user do not matter.
+	moveGroupAboveUngrouped(groupName, attemptsLeft = 10) {
+		cy.get(RoomGroups.#namedSection).then(($sections) => {
+			const before = sectionPositions($sections, groupName);
+			expect(before.ungrouped, "ungrouped section").to.be.greaterThan(-1);
+			expect(before.group, `section "${groupName}"`).to.be.greaterThan(-1);
+			if (before.group < before.ungrouped) return;
+			expect(attemptsLeft, "move up attempts left").to.be.greaterThan(0);
+
+			this.openGroupMenu(groupName);
+			this.clickGroupMenuAction("move-up");
+			cy.get(RoomGroups.#namedSection).should(($moved) => {
+				const after = sectionPositions($moved, groupName);
+				expect(after.group).to.equal(before.group - 1);
+			});
+			this.moveGroupAboveUngrouped(groupName, attemptsLeft - 1);
+		});
 	}
 
 	seeGroupRoomCount(groupName, count) {
@@ -276,11 +320,6 @@ class RoomGroups {
 		);
 	}
 
-	restoreDeleteConfirmations() {
-		cy.get(RoomGroups.#roomsMenu).click();
-		cy.get(RoomGroups.#restoreConfirmation).should("be.visible").click();
-	}
-
 	reloadRoomsOverview() {
 		cy.reload();
 		cy.get('[data-testid="room-grouped-overview"]').should("be.visible");
@@ -310,6 +349,21 @@ class RoomGroups {
 		cy.get(`[data-testid="${testId}"]`).should("be.visible").click();
 	}
 
+	startSelection() {
+		cy.get(RoomGroups.#selectionStart).should("be.enabled").click();
+		cy.get(RoomGroups.#selectionCount).should("be.visible");
+	}
+
+	endSelection() {
+		cy.get(RoomGroups.#selectionEnd).click();
+	}
+
+	selectAllRoomsOfSection(sectionName) {
+		this.getSection(sectionName)
+			.find(`${RoomGroups.#groupSelectAll} input`)
+			.check({ force: true });
+	}
+
 	selectRoom(roomName) {
 		this.getRoomCard(roomName)
 			.find('[data-testid="room-card-select"] input')
@@ -317,19 +371,22 @@ class RoomGroups {
 	}
 
 	seeSelectionCount(count) {
-		cy.get('[data-testid="room-selection-bar"]')
+		cy.get(RoomGroups.#selectionCount)
 			.should("be.visible")
 			.and("contain.text", count);
 	}
 
 	moveSelectionTo(sectionName) {
-		cy.get('[data-testid="room-selection-move"]').click();
+		cy.get(RoomGroups.#selectionMove).should("be.enabled").click();
 		this.chooseMoveTarget(sectionName);
 		this.confirmMoveDialog();
 	}
 
-	doNotSeeSelectionBar() {
-		cy.get('[data-testid="room-selection-bar"]').should("not.exist");
+	// The toolbar stays while there are rooms; only its active selection state (count and actions) goes away.
+	// The start button may sit below the undo notification, which stays open, so only its presence is checked.
+	doNotSeeActiveSelection() {
+		cy.get(RoomGroups.#selectionCount).should("not.exist");
+		cy.get(RoomGroups.#selectionStart).should("exist");
 	}
 
 	undoLastChange() {

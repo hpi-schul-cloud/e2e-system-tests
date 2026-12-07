@@ -120,6 +120,29 @@ Then("I see the room group {string} is expanded", (groupName) => {
 	roomGroups.seeGroupExpanded(groupName);
 });
 
+When("I toggle the ungrouped rooms", () => {
+	roomGroups.toggleGroup("Ungrouped");
+});
+
+Then("I see the ungrouped rooms are collapsed", () => {
+	roomGroups.seeGroupCollapsed("Ungrouped");
+});
+
+Then("I see the ungrouped rooms are expanded", () => {
+	roomGroups.seeGroupExpanded("Ungrouped");
+});
+
+When(
+	"I move the room group {string} above the ungrouped rooms using its menu",
+	(groupName) => {
+		roomGroups.moveGroupAboveUngrouped(groupName);
+	}
+);
+
+Then("I see the room group {string} above the ungrouped rooms", (groupName) => {
+	roomGroups.seeGroupAboveUngrouped(groupName);
+});
+
 Then("I see the room group {string} shows {string} rooms", (groupName, count) => {
 	roomGroups.seeGroupRoomCount(groupName, count);
 });
@@ -180,8 +203,21 @@ When(
 	}
 );
 
-When("I restore the confirmation for deleting room groups", () => {
-	roomGroups.restoreDeleteConfirmations();
+// "Do not ask again" is a saved preference without a way back in the UI (SVSDEV-583), so later tests that
+// expect the delete dialog need it switched on again through the API.
+When("the confirmation for deleting room groups is switched on again", () => {
+	cy.getCookie("jwt").then((cookie) => {
+		const headers = { Authorization: `Bearer ${cookie.value}` };
+
+		cy.request({ url: "/api/v3/room-arrangements/me", headers }).then(({ body }) => {
+			cy.request({
+				method: "PATCH",
+				url: "/api/v3/room-arrangements/me/preferences",
+				headers,
+				body: { expectedRevision: body.revision, confirmGroupDeletion: true },
+			});
+		});
+	});
 });
 
 When("I reload the rooms overview", () => {
@@ -240,8 +276,12 @@ When("I expand all room groups from the rooms menu", () => {
 	roomGroups.chooseRoomsMenuAction("rooms-menu-expand-all-groups");
 });
 
-When("I start selecting rooms from the rooms menu", () => {
-	roomGroups.chooseRoomsMenuAction("rooms-menu-select-rooms");
+When("I start selecting rooms", () => {
+	roomGroups.startSelection();
+});
+
+When("I select all rooms of section {string}", (sectionName) => {
+	roomGroups.selectAllRoomsOfSection(sectionName);
 });
 
 When("I select the room {string}", (roomName) => {
@@ -257,7 +297,7 @@ When("I move the selected rooms to section {string}", (sectionName) => {
 });
 
 Then("I do not see the room selection", () => {
-	roomGroups.doNotSeeSelectionBar();
+	roomGroups.doNotSeeActiveSelection();
 });
 
 When("I undo the last change on the rooms overview", () => {
@@ -303,5 +343,5 @@ When("I select and deselect the room {string}", (roomName) => {
 });
 
 When("I leave the room selection", () => {
-	cy.get('[data-testid="room-selection-cancel"]').click();
+	roomGroups.endSelection();
 });
