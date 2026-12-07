@@ -16,6 +16,10 @@ const sectionPositions = ($sections, groupName) => {
 	};
 };
 
+// Room counts lead their text ("2 Räume", "2 Räume ausgewählt"); matching the whole leading number keeps "12" from
+// passing for "2".
+const leadingCount = (count) => new RegExp(`^\\s*${count}(?!\\d)`);
+
 class RoomGroups {
 	static #ungroupedSection = '[data-testid="room-group-ungrouped"]';
 	static #namedSection = "[data-group-id]";
@@ -27,6 +31,7 @@ class RoomGroups {
 	static #groupGrid = '[data-testid="room-group-grid"]';
 	static #groupEmptyHint = '[data-testid="room-group-empty"]';
 	static #nameInput = '[data-testid="room-group-name-input"]';
+	static #nameError = '[data-testid="room-group-name-error"]';
 	static #nameDialogConfirm = '[data-testid="room-group-name-dialog-confirm"]';
 	static #nameDialogCancel = '[data-testid="room-group-name-dialog-cancel"]';
 	static #deleteDialog = '[data-testid="room-group-delete-dialog"]';
@@ -89,10 +94,7 @@ class RoomGroups {
 	}
 
 	seeGroupNameError() {
-		cy.get(RoomGroups.#nameInput)
-			.find(".v-messages")
-			.invoke("text")
-			.should("not.be.empty");
+		cy.get(RoomGroups.#nameError).invoke("text").should("not.be.empty");
 		cy.get(RoomGroups.#nameDialogConfirm).should("be.visible");
 	}
 
@@ -105,7 +107,7 @@ class RoomGroups {
 	}
 
 	doNotSeeGroup(groupName) {
-		cy.get("body").then(($body) => {
+		cy.get("body").should(($body) => {
 			const titles = $body
 				.find(`${RoomGroups.#namedSection} ${RoomGroups.#groupTitle}`)
 				.toArray();
@@ -214,7 +216,8 @@ class RoomGroups {
 	seeGroupRoomCount(groupName, count) {
 		this.getGroupSection(groupName)
 			.find(RoomGroups.#groupCount)
-			.should("contain.text", count);
+			.invoke("text")
+			.should("match", leadingCount(count));
 	}
 
 	seeRoomInSection(roomName, sectionName) {
@@ -371,9 +374,10 @@ class RoomGroups {
 	}
 
 	seeSelectionCount(count) {
+		cy.get(RoomGroups.#selectionCount).should("be.visible");
 		cy.get(RoomGroups.#selectionCount)
-			.should("be.visible")
-			.and("contain.text", count);
+			.invoke("text")
+			.should("match", leadingCount(count));
 	}
 
 	moveSelectionTo(sectionName) {

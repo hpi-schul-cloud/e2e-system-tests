@@ -11,6 +11,7 @@ Feature: Rooms - Room groups are saved on the server
     Scenario Outline: Group structure survives reload and a new login (SVSDEV-535)
 
         Given I am logged in as a '<teacher1>' at '<namespace>'
+        Given no room groups or preferences are left over from earlier test runs
         Given a room named 'CypressAut Group Room A' exists
         Given a room named 'CypressAut Group Room B' exists
         When I go to rooms overview
@@ -62,6 +63,7 @@ Feature: Rooms - Room groups are saved on the server
     Scenario Outline: A change from another device is detected instead of being overwritten (SVSDEV-535 AC 8, 9)
 
         Given I am logged in as a '<teacher1>' at '<namespace>'
+        Given no room groups or preferences are left over from earlier test runs
         When I go to rooms overview
         Given a room group named 'CypressAut Device A' exists
         When on another device the room group 'CypressAut Device A' is renamed to 'CypressAut Device B'

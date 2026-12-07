@@ -480,8 +480,12 @@ class Rooms {
 	deleteRoomNowFromNotification() {
 		cy.intercept("DELETE", "**/v3/rooms/*").as("deleteRoomRequest");
 		this.seeRoomDeletionNotification();
-		cy.get(Rooms.#notificationText).first().closest(".v-alert").find(".v-alert__close .v-btn").click();
-		cy.wait("@deleteRoomRequest");
+		cy.get(Rooms.#notificationText)
+			.first()
+			.closest(".v-alert")
+			.find(".v-alert__close .v-btn")
+			.click();
+		cy.wait("@deleteRoomRequest").its("response.statusCode").should("eq", 204);
 	}
 
 	clickDeleteInConfirmationModal() {

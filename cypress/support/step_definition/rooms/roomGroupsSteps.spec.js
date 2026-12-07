@@ -3,7 +3,32 @@ import RoomGroups from "../../pages/rooms/pageRoomGroups";
 
 const roomGroups = new RoomGroups();
 
-const longName = (length) => "G".repeat(Number(length));
+// Every group the grouping features create starts with this prefix, so a reset can remove exactly those.
+const testGroupPrefix = "CypressAut";
+
+// Long names keep the prefix too, so a group left behind by a failed run is still removed by the reset.
+const longName = (length) =>
+	`${testGroupPrefix} `.padEnd(Number(length), "G").slice(0, Number(length));
+
+const authHeaders = () =>
+	cy.getCookie("jwt").then((cookie) => ({ Authorization: `Bearer ${cookie.value}` }));
+
+// Deletes one test group after the other; each deletion returns the arrangement with its next revision.
+const deleteTestGroups = (headers, arrangement) => {
+	const leftover = arrangement.groups.find((group) =>
+		group.name.startsWith(testGroupPrefix)
+	);
+	if (!leftover) return cy.wrap(arrangement, { log: false });
+
+	return cy
+		.request({
+			method: "DELETE",
+			url: `/api/v3/room-arrangements/me/groups/${leftover.id}`,
+			headers,
+			body: { expectedRevision: arrangement.revision },
+		})
+		.then(({ body }) => deleteTestGroups(headers, body));
+};
 
 When("I click on Add group on the rooms overview", () => {
 	roomGroups.clickAddGroup();
@@ -202,6 +227,31 @@ When(
 		roomGroups.dragGroupOntoGroup(groupName, targetGroupName);
 	}
 );
+
+// Clean-up only runs at the end of a passing scenario, and the test account is shared between runs. A failed run
+// would leave its groups (duplicate names are rejected) and its preferences behind, so every grouping scenario
+// starts by removing test-owned groups through the API. Groups of the user that do not carry the prefix stay.
+Given("no room groups or preferences are left over from earlier test runs", () => {
+	authHeaders().then((headers) => {
+		cy.request({ url: "/api/v3/room-arrangements/me", headers })
+			.then(({ body }) => deleteTestGroups(headers, body))
+			.then((arrangement) => {
+				const { confirmGroupDeletion, ungroupedCollapsed } = arrangement;
+				if (confirmGroupDeletion && !ungroupedCollapsed) return;
+
+				cy.request({
+					method: "PATCH",
+					url: "/api/v3/room-arrangements/me/preferences",
+					headers,
+					body: {
+						expectedRevision: arrangement.revision,
+						confirmGroupDeletion: true,
+						ungroupedCollapsed: false,
+					},
+				});
+			});
+	});
+});
 
 // "Do not ask again" is a saved preference without a way back in the UI (SVSDEV-583), so later tests that
 // expect the delete dialog need it switched on again through the API.

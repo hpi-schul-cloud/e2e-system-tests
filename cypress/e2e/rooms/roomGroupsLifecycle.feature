@@ -11,6 +11,7 @@ Feature: Rooms - Create, rename and delete personal room groups
     Scenario Outline: Create, validate, rename and delete room groups (SVSDEV-60, SVSDEV-528, SVSDEV-529)
 
         Given I am logged in as a '<teacher1>' at '<namespace>'
+        Given no room groups or preferences are left over from earlier test runs
         Given a room named 'CypressAut Group Room A' exists
         When I go to rooms overview
 

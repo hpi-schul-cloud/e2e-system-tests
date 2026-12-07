@@ -11,6 +11,7 @@ Feature: Rooms - Organise many rooms efficiently and undo changes
     Scenario Outline: First-run hint, bulk move, collapse all and undo
 
         Given I am logged in as a '<teacher1>' at '<namespace>'
+        Given no room groups or preferences are left over from earlier test runs
         Given a room named 'CypressAut Group Room A' exists
         Given a room named 'CypressAut Group Room B' exists
         When I go to rooms overview

@@ -11,6 +11,7 @@ Feature: Rooms - Move a whole room group with the selection and arrange "Nicht g
     Scenario Outline: Select a group, move it with the toolbar, collapse and reorder "Nicht gruppiert" (SVSDEV-596, SVSDEV-582)
 
         Given I am logged in as a '<teacher1>' at '<namespace>'
+        Given no room groups or preferences are left over from earlier test runs
         Given a room named 'CypressAut Group Room A' exists
         Given a room named 'CypressAut Group Room B' exists
         Given a room named 'CypressAut Group Room C' exists

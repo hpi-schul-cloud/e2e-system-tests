@@ -11,6 +11,7 @@ Feature: Rooms - Assign, move and order rooms and room groups
     Scenario Outline: Assign, move and reorder with drag and drop and menus (SVSDEV-530 to SVSDEV-534)
 
         Given I am logged in as a '<teacher1>' at '<namespace>'
+        Given no room groups or preferences are left over from earlier test runs
         Given a room named 'CypressAut Group Room A' exists
         Given a room named 'CypressAut Group Room B' exists
         When I go to rooms overview

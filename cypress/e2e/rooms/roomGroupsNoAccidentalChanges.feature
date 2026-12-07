@@ -11,6 +11,7 @@ Feature: Rooms - Browsing grouped rooms never changes the saved arrangement
     Scenario Outline: Only confirmed actions write to the server
 
         Given I am logged in as a '<teacher1>' at '<namespace>'
+        Given no room groups or preferences are left over from earlier test runs
         Given a room named 'CypressAut Group Room A' exists
         When I go to rooms overview
         Given a room group named 'CypressAut Informatik' exists
