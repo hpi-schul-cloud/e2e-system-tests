@@ -732,8 +732,8 @@ class RoomBoards {
 	enterTextInTextElement(text) {
 		// CKEditor to be available before proceeding the test
 		cy.get(RoomBoards.#inputTextFieldCard, { timeout: 10000 })
-			.click("bottomRight")
-			.should("be.visible");
+			.should("be.visible")
+			.click("center");
 
 		// Assert that the CKEditor toolbar becomes visible
 		cy.get(RoomBoards.#inlineCkToolbar).should("exist").and("be.visible");
@@ -879,7 +879,9 @@ class RoomBoards {
 		cy.contains(
 			`${RoomBoards.#fileElementSelector} ${RoomBoards.#titleOnCardElement}`,
 			fileName
-		).should("be.visible");
+		)
+			.scrollIntoView()
+			.should("be.visible");
 	}
 
 	verifyEmptyFileElement() {

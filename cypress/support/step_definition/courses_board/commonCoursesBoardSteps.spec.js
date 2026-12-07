@@ -151,9 +151,43 @@ Then(
 Then(
 	"I see the heading {string} in the card titled {string}",
 	(headingText, cardTitle) => {
-		board.seeHeadingInCardWithTitle(headingText, cardTitle);
+		board.seeRichTextElementInCardWithTitle("h4", headingText, cardTitle);
 	}
 );
+
+Then(
+	"I see the list item {string} in a {string} list in the card titled {string}",
+	(itemText, listKind, cardTitle) => {
+		const listSelectors = { bulleted: "ul li", numbered: "ol li" };
+		board.seeRichTextElementInCardWithTitle(
+			listSelectors[listKind],
+			itemText,
+			cardTitle
+		);
+	}
+);
+
+Then(
+	"I see the image {string} in a file element of the card titled {string}",
+	(fileName, cardTitle) => {
+		board.seeImageWithNameInCardWithTitle(fileName, cardTitle);
+	}
+);
+
+Then("I see an Etherpad element in the card titled {string}", (cardTitle) => {
+	board.seeEtherpadElementInCardWithTitle(cardTitle);
+});
+
+Then(
+	"I see a link element with the address {string} in the card titled {string}",
+	(address, cardTitle) => {
+		board.seeLinkElementWithAddressInCardWithTitle(address, cardTitle);
+	}
+);
+
+Then("I see the video {string} in a file element of the card", (fileName) => {
+	board.seeVideoWithNameInFileElement(fileName);
+});
 
 Then("I see a web link with title {string}", (title) => {
 	board.seeWeblinkWithTitle(title);

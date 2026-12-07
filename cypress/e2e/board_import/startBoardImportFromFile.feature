@@ -38,6 +38,14 @@ Feature: Board Import - To start the import of a board from an export file
         Then I see my room board is named '<board_title>'
         Then I see a card titled '<card_title>'
         Then I see a column with title '<first_column>' at position '0'
+        Then I see the list item '<list_item>' in a 'bulleted' list in the card titled '<formatted_card_title>'
+        Then I see the list item '<list_item>' in a 'numbered' list in the card titled '<formatted_card_title>'
+        Then I see the image '<image_file_name>' in a file element of the card titled '<image_card_title>'
+        Then I see the file '<pdf_file_name>' in a file element of the card
+        Then I see the video '<video_file_name>' in a file element of the card
+        Then I see a link element with the address '<qr_code_address>' in the card titled '<qr_code_card_title>'
+        Then I see an Etherpad element in the card titled '<team_text_card_title>'
+        Then I see a link element with the address '<team_text_address>' in the card titled '<team_text_card_title>'
         Then I see a column with title '<fourth_column>' at position '3'
         Then I see a rich text element with pattern '<fourth_column_text>' at position '3' '0'
 
@@ -52,5 +60,5 @@ Feature: Board Import - To start the import of a board from an export file
         # The checks expect the content of the export file. The file is the export of our Edumaps test board.
         @school_api_test
         Examples:
-            | teacher      | namespace | room_name            | file                   | board_title | first_column | fourth_column     | card_title | fourth_column_text              |
-            | teacher1_nbc | nbc       | CypressAut Room Name | edumaps-testboard.json | Testboard   | 💡 Basics    | Unsupported stuff | Colorful!  | Comments, likes and evaluations |
+            | teacher      | namespace | room_name            | file                   | board_title | first_column | fourth_column     | card_title | fourth_column_text              | formatted_card_title | list_item | image_card_title  | image_file_name | pdf_file_name           | video_file_name                         | qr_code_card_title | qr_code_address | team_text_card_title | team_text_address                                     |
+            | teacher1_nbc | nbc       | CypressAut Room Name | edumaps-testboard.json | Testboard   | 💡 Basics    | Unsupported stuff | Colorful!  | Comments, likes and evaluations | Auswahl              | Zwei      | Logo in der Mitte | SVS.png         | 1853094538484257625.pdf | Screencast_From_2026-11-30_16-09-31.mp4 | Testbox            | https://fwu.de/ | Collaboration        | https://team.edumaps.de/p/www_371448_84762_o4nzu9tdnc |
