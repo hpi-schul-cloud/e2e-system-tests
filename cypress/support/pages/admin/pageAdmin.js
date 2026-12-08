@@ -1358,15 +1358,30 @@ class Management {
 		cy.request({ url: "/api/v3/me" }).then(({ body: me }) => {
 			const listUrl = `/api/v3/tools/school-external-tools?schoolId=${me.school.id}`;
 			cy.request({ url: listUrl }).then(({ body: list }) => {
-				list.data.forEach((tool) => {
-					// 404: already deleted, e.g. by a parallel run on the shared staging school.
-					cy.request({
-						method: "DELETE",
-						url: `/api/v3/tools/school-external-tools/${tool.id}`,
-						failOnStatusCode: false,
-					})
-						.its("status")
-						.should("be.oneOf", [204, 404]);
+				if (list.data.length === 0) {
+					return;
+				}
+
+				// cy.request() is sent from Node without Sec-Fetch-Site, Origin or Referer, so
+				// the server's CSRF protection rejects a DELETE that carries only the jwt cookie
+				// (403). The protection does not apply to requests with a bearer token.
+				cy.getCookie("jwt").then((jwtCookie) => {
+					expect(jwtCookie, "jwt cookie of the logged-in user").to.not.equal(null);
+
+					list.data.forEach((tool) => {
+						cy.request({
+							method: "DELETE",
+							url: `/api/v3/tools/school-external-tools/${tool.id}`,
+							headers: { Authorization: `Bearer ${jwtCookie.value}` },
+							failOnStatusCode: false,
+						}).then(({ status }) => {
+							// Checked once instead of with .should(), which would retry the same
+							// response until the command timeout.
+							// 404: already deleted, e.g. by a parallel run on the shared staging
+							// school.
+							expect(status, "status of the tool deletion").to.be.oneOf([204, 404]);
+						});
+					});
 				});
 			});
 		});
