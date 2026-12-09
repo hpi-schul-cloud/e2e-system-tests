@@ -654,6 +654,12 @@ class Board {
 			.should("be.visible");
 	}
 
+	doNotSeeLinkElementInCardWithTitle(cardTitle) {
+		this.getCardWithTitle(cardTitle)
+			.find(Board.#boardLinkElement)
+			.should("not.exist");
+	}
+
 	seeLinkElementWithAddressInCardWithTitle(address, cardTitle) {
 		this.getCardWithTitle(cardTitle)
 			.find(Board.#boardLinkElement)
