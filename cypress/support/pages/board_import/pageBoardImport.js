@@ -4,7 +4,7 @@ class BoardImport {
 	static #jobsUrl = "/api/v3/board-import/jobs";
 	static #finalStatuses = ["finished", "failed"];
 	static #gatewayErrorStatuses = [502, 503, 504];
-	static #importBoardButtonInRoom = '[data-testid="import-board-button"]';
+	static #importBoardTile = '[data-testid="board-import-tile"]';
 	static #importDialog = '[data-testid="board-import-dialog"]';
 	static #linkInput = '[data-testid="board-import-link"] input';
 	static #fileInput = '[data-testid="board-import-file"] input[type="file"]';
@@ -42,8 +42,8 @@ class BoardImport {
 		});
 	}
 
-	clickOnImportBoardButtonInRoom() {
-		cy.get(BoardImport.#importBoardButtonInRoom).click();
+	clickOnImportBoardTile() {
+		cy.get(BoardImport.#importBoardTile).click();
 	}
 
 	seeBoardImportDialog() {

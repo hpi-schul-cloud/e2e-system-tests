@@ -1,17 +1,14 @@
 const { Given, When, Then } = require("@badeball/cypress-cucumber-preprocessor");
 import BoardImport from "../../pages/board_import/pageBoardImport";
-import Rooms from "../../pages/rooms/pageRooms";
 
 const boardImport = new BoardImport();
-const rooms = new Rooms();
 
 Given("the board import API is available", () => {
 	boardImport.waitForBoardImportApi();
 });
 
 When("I click on the button to import a board in the room", () => {
-	rooms.openAddContentMenu();
-	boardImport.clickOnImportBoardButtonInRoom();
+	boardImport.clickOnImportBoardTile();
 });
 
 Then("I see the dialog to import a board", () => {
