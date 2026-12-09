@@ -43,6 +43,7 @@ Feature: Board Import - To start the import of a board from an export file
         Then I see the image '<image_file_name>' in a file element of the card titled '<image_card_title>'
         Then I see the file '<pdf_file_name>' in a file element of the card
         Then I see the video '<video_file_name>' in a file element of the card
+        Then I see the file '<h5p_file_name>' with the caption '<h5p_caption>' in a file element of the card
         Then I see a link element with the address '<qr_code_address>' in the card titled '<qr_code_card_title>'
         Then I see an Etherpad element in the card titled '<team_text_card_title>'
         Then I see a link element with the address '<team_text_address>' in the card titled '<team_text_card_title>'
@@ -60,5 +61,5 @@ Feature: Board Import - To start the import of a board from an export file
         # The checks expect the content of the export file. The file is the export of our Edumaps test board.
         @school_api_test
         Examples:
-            | teacher      | namespace | room_name            | file                   | board_title | first_column | fourth_column     | card_title | fourth_column_text              | formatted_card_title | list_item | image_card_title  | image_file_name | pdf_file_name           | video_file_name                         | qr_code_card_title | qr_code_address | team_text_card_title | team_text_address                                     |
-            | teacher1_nbc | nbc       | CypressAut Room Name | edumaps-testboard.json | Testboard   | 💡 Basics    | Unsupported stuff | Colorful!  | Comments, likes and evaluations | Auswahl              | Zwei      | Logo in der Mitte | SVS.png         | 1853094538484257625.pdf | Screencast_From_2026-11-30_16-09-31.mp4 | Testbox            | https://fwu.de/ | Collaboration        | https://team.edumaps.de/p/www_371448_84762_o4nzu9tdnc |
+            | teacher      | namespace | room_name            | file                   | board_title | first_column | fourth_column     | card_title | fourth_column_text              | formatted_card_title | list_item | image_card_title  | image_file_name | pdf_file_name           | video_file_name                         | qr_code_card_title | qr_code_address | team_text_card_title | team_text_address                                     | h5p_file_name            | h5p_caption |
+            | teacher1_nbc | nbc       | CypressAut Room Name | edumaps-testboard.json | Testboard   | 💡 Basics    | Unsupported stuff | Colorful!  | Comments, likes and evaluations | Auswahl              | Zwei      | Logo in der Mitte | SVS.png         | 1853094538484257625.pdf | Screencast_From_2026-11-30_16-09-31.mp4 | Testbox            | https://fwu.de/ | Collaboration        | https://team.edumaps.de/p/www_371448_84762_o4nzu9tdnc | 11379516270189492021.h5p | Flashcards  |

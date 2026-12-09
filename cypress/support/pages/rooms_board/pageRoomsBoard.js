@@ -884,6 +884,16 @@ class RoomBoards {
 			.should("be.visible");
 	}
 
+	seeFileNameWithCaptionInFileElement(fileName, caption) {
+		cy.contains(
+			`${RoomBoards.#fileElementSelector} ${RoomBoards.#titleOnCardElement}`,
+			fileName
+		)
+			.closest(RoomBoards.#fileElementSelector)
+			.scrollIntoView()
+			.should("contain.text", caption);
+	}
+
 	verifyEmptyFileElement() {
 		cy.get(RoomBoards.#emptyElementOnCard).should("be.visible");
 	}

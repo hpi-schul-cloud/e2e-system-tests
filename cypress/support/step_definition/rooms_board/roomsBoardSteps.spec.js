@@ -453,6 +453,13 @@ Then("I see the file {string} in a file element of the card", (fileName) => {
 	roomBoards.seeFileNameInFileElement(fileName);
 });
 
+Then(
+	"I see the file {string} with the caption {string} in a file element of the card",
+	(fileName, caption) => {
+		roomBoards.seeFileNameWithCaptionInFileElement(fileName, caption);
+	}
+);
+
 Then("I see the empty file element in the card", () => {
 	roomBoards.verifyEmptyFileElement();
 });
