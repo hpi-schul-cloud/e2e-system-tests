@@ -45,6 +45,7 @@ Feature: Board Import - To start the import of a board from an export file
         Then I see the video '<video_file_name>' in a file element of the card
         Then I see a link element with the address '<qr_code_address>' in the card titled '<qr_code_card_title>'
         Then I see an Etherpad element in the card titled '<team_text_card_title>'
+        Then I do not see a link element in the card titled '<team_text_card_title>'
         Then I see a column with title '<fourth_column>' at position '3'
         Then I see a rich text element with pattern '<fourth_column_text>' at position '3' '0'
 
