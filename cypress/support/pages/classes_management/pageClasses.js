@@ -130,7 +130,7 @@ class Classes {
 	}
 
 	clickConfirmSuccessor() {
-		cy.get(".btn-primary").eq(0).click();
+		cy.get(Classes.#confirmClassCreate).click();
 	}
 
 	clickConfirmDeleteDialogButton() {
