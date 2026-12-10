@@ -84,12 +84,15 @@ class BoardImport {
 		// A job with a final status never changes, so the test stops at once.
 		cy.get(BoardImport.#jobStatus, { timeout: timeoutInSeconds * 1000 })
 			.should(($status) => {
-				expect($status.text().trim()).to.be.oneOf(BoardImport.#finalStatuses);
+				expect($status.attr("data-status")).to.be.oneOf(
+					BoardImport.#finalStatuses
+				);
 			})
 			.then(($status) => {
-				expect($status.text().trim(), "status of the board import job").to.eq(
-					expectedStatus
-				);
+				expect(
+					$status.attr("data-status"),
+					"status of the board import job"
+				).to.eq(expectedStatus);
 			});
 	}
 
