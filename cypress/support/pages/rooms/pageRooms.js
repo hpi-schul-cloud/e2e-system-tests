@@ -65,6 +65,8 @@ class Rooms {
 	static #infoBoxContentRestriction = '[data-testid="share-options-table-header"]';
 	static #roomLockedMessage = '[data-testid="img-permission"]';
 	static #btnRoomDelete = '[data-testid="kebab-menu-action-delete"]';
+	static #roomDeleteDialogTitle = '[data-testid="room-delete-dialog-title"]';
+	static #roomDeleteDialogConfirm = '[data-testid="room-delete-confirm"]';
 	static #notificationText = '[data-testid="alert-text"]';
 	static #notificationAction = '[data-testid="alert-action"]';
 	static #noRoomsMessage = '[data-testid="empty-state"]';
@@ -167,6 +169,7 @@ class Rooms {
 		// perform deletion inside detail view
 		cy.get(Rooms.#roomDetailFAB).should("be.visible").click();
 		cy.get(Rooms.#btnRoomDelete).should("be.visible").click();
+		this.confirmRoomDeletionInDialog();
 		this.deleteRoomNowFromNotification();
 
 		// recurse until all rooms with this name are deleted
@@ -217,6 +220,7 @@ class Rooms {
 
 				cy.get(Rooms.#roomDetailFAB).should("be.visible").click();
 				cy.get(Rooms.#btnRoomDelete).should("be.visible").click();
+				this.confirmRoomDeletionInDialog();
 				this.deleteRoomNowFromNotification();
 
 				// reload and continue
@@ -476,6 +480,13 @@ class Rooms {
 	seeRoomDeletionNotification() {
 		cy.get(Rooms.#notificationText).should("be.visible");
 		cy.get(Rooms.#notificationAction).should("be.visible");
+	}
+
+	// With room grouping, deleting a room asks first; the deletion can still be undone from its notification.
+	confirmRoomDeletionInDialog() {
+		cy.get(Rooms.#roomDeleteDialogTitle).should("be.visible");
+		cy.get(Rooms.#roomDeleteDialogConfirm).should("be.visible").click();
+		cy.get(Rooms.#roomDeleteDialogTitle).should("not.exist");
 	}
 
 	// Closing the notification deletes the room at once instead of after the undo delay.

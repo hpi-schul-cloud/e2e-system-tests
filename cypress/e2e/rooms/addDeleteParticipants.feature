@@ -69,6 +69,7 @@ Feature: Rooms - Add and delete participants
         Then I see the detail page of room '<room_name>'
         When I click on three dot menu in room page
         When I select the three dot menu action 'delete'
+        When I confirm the deletion in the room delete dialog
         Then I see the notification that the room is being deleted
         When I close the notification to delete the room at once
         Then I do not see '<room_name>' on room overview page

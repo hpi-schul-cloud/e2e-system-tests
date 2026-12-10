@@ -44,6 +44,7 @@ Feature: Rooms - To duplicate the existing room
         Given I navigate to the room detail page via Breadcrumb
         When I click on three dot menu in room page
         When I select the three dot menu action 'delete'
+        When I confirm the deletion in the room delete dialog
         Then I see the notification that the room is being deleted
         When I close the notification to delete the room at once
         Then I do not see '<copied_room_name>' on room overview page

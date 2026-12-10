@@ -173,6 +173,10 @@ Then("I see the notification that the room is being deleted", () => {
 	rooms.seeRoomDeletionNotification();
 });
 
+When("I confirm the deletion in the room delete dialog", () => {
+	rooms.confirmRoomDeletionInDialog();
+});
+
 When("I close the notification to delete the room at once", () => {
 	rooms.deleteRoomNowFromNotification();
 });
