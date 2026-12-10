@@ -814,7 +814,8 @@ class Management {
 		const createPath = "/api/v3/users/admin/school-users";
 		const legacyCreatePath = `/api/v1/users/admin/${collection}`;
 		// The automatic suite also tests deployments that still use the v1 forms.
-		cy.intercept("POST", {
+		cy.intercept({
+			method: "POST",
 			pathname: new RegExp(`^(?:${createPath}|${legacyCreatePath})$`),
 		}).as("post_role_api");
 		cy.intercept("GET", `**/${collection}?**`).as("get_roles_api");
