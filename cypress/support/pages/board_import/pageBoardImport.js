@@ -2,7 +2,6 @@
 
 class BoardImport {
 	static #jobsUrl = "/api/v3/board-import/jobs";
-	static #finalStatuses = ["finished", "failed"];
 	static #gatewayErrorStatuses = [502, 503, 504];
 	static #importBoardButtonInRoom = '[data-testid="import-board-button"]';
 	static #importDialog = '[data-testid="board-import-dialog"]';
@@ -18,6 +17,7 @@ class BoardImport {
 	static #importReportMenuAction = '[data-testid="kebab-menu-action-import-report"]';
 	static #reportDialog = '[data-testid="board-import-report-dialog"]';
 	static #reportRow = '[data-testid="board-import-report-row"]';
+	static #reportCloseButton = '[data-testid="board-import-report-close"]';
 	static #reportOpenBoardButton = '[data-testid="board-import-report-open-board"]';
 
 	waitForBoardImportApi() {
@@ -74,24 +74,19 @@ class BoardImport {
 		cy.reload();
 	}
 
-	seeBoardImportJobHasStatus(expectedStatus, timeoutInSeconds) {
-		// Polling sees a short-lived status only by chance, so only a final status is reliable.
-		expect(BoardImport.#finalStatuses).to.include(expectedStatus);
-		expect(timeoutInSeconds).to.be.a("number");
+	seeReportOfFinishedBoardImport(timeoutInSeconds) {
 		this.#seeBoardImportStartedWithoutError(timeoutInSeconds);
-		// A job with a final status never changes, so the test stops at once.
-		cy.get(BoardImport.#jobStatus, { timeout: timeoutInSeconds * 1000 })
-			.should(($status) => {
-				expect($status.attr("data-status")).to.be.oneOf(
-					BoardImport.#finalStatuses
-				);
-			})
-			.then(($status) => {
-				expect(
-					$status.attr("data-status"),
-					"status of the board import job"
-				).to.eq(expectedStatus);
-			});
+		// The report takes the place of the dialog when the import finishes. A failed import stays in the dialog.
+		cy.get(
+			`${BoardImport.#reportDialog}, ${BoardImport.#jobStatus}[data-status="failed"]`,
+			{ timeout: timeoutInSeconds * 1000 }
+		).then(($elements) => {
+			expect(
+				$elements.filter(BoardImport.#jobStatus).text().trim(),
+				"failure in the board import dialog"
+			).to.be.empty;
+		});
+		cy.get(BoardImport.#importDialog).should("not.exist");
 	}
 
 	seeBoardImportStarted() {
@@ -138,6 +133,11 @@ class BoardImport {
 			"data-result",
 			result
 		);
+	}
+
+	closeBoardImportReport() {
+		cy.get(BoardImport.#reportCloseButton).click();
+		cy.get(BoardImport.#reportDialog).should("not.exist");
 	}
 
 	clickOnOpenBoardInBoardImportReport() {
