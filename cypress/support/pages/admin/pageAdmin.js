@@ -809,18 +809,25 @@ class Management {
 	}
 
 	clickOnAddButton(role) {
-		if (!(role == "student")) {
-			cy.intercept("POST", "**/teachers").as("post_role_api");
-			cy.intercept("GET", "**/teachers?**").as("get_roles_api");
-		} else {
-			cy.intercept("POST", "**/students").as("post_role_api");
-			cy.intercept("GET", "**/students?**").as("get_roles_api");
-		}
+		const expectedRole = role === "student" ? "student" : "teacher";
+		const collection = expectedRole === "student" ? "students" : "teachers";
+		const createPath = "/api/v3/users/admin/school-users";
+		const legacyCreatePath = `/api/v1/users/admin/${collection}`;
+		// The automatic suite also tests deployments that still use the v1 forms.
+		cy.intercept({
+			method: "POST",
+			pathname: new RegExp(`^(?:${createPath}|${legacyCreatePath})$`),
+		}).as("post_role_api");
+		cy.intercept("GET", `**/${collection}?**`).as("get_roles_api");
 		cy.get(Management.#addButton).click();
 		cy.wait(["@post_role_api", "@classes_api", "@get_roles_api"], {
 			timeout: 10000,
 		}).then((interceptions) => {
 			expect(interceptions[0].response.statusCode).to.equal(201);
+			const { request } = interceptions[0];
+			if (new URL(request.url).pathname === createPath) {
+				expect(request.body.role).to.equal(expectedRole);
+			}
 			expect(interceptions[1].response.statusCode).to.equal(200);
 			expect(interceptions[2].response.statusCode).to.equal(200);
 			expect(interceptions[2].request.url).to.include("/api/v3/users/admin");
