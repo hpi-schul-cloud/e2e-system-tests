@@ -26,12 +26,11 @@ Feature: Board Import - To start the import of a board from an export file
         When I select the file '<file>' in the board import dialog
         When I click on the button Import in the board import dialog
 
-        # the import worker processes the import job
-        Then I see the board import job has the status 'finished' within 90 seconds
-
-        # teacher reloads the room page and sees the imported board
+        # teacher closes the dialog while the import runs and the room shows the board when the import ends
+        Then I see that the board import has started
         When I click on the button Close in the board import dialog
-        When I reload the page
+        Then I see the notification that the import of the board '<board_title>' ended within 90 seconds
+        Then I do not see a board import tile in the room
         Then I see the board '<board_title>' at position '0'
         When I click on the board '<board_title>' in the room
         Then I see the page board details
