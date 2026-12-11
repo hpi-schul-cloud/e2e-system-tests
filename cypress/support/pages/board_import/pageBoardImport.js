@@ -7,6 +7,7 @@ class BoardImport {
 	static #importBoardButtonInRoom = '[data-testid="import-board-button"]';
 	static #importDialog = '[data-testid="board-import-dialog"]';
 	static #linkInput = '[data-testid="board-import-link"] input';
+	static #edumapsSource = '[data-testid="board-import-source-edumaps"] input';
 	static #fileInput = '[data-testid="board-import-file"] input[type="file"]';
 	static #importButton = '[data-testid="board-import-dialog-confirm"]';
 	static #closeButton = '[data-testid="board-import-dialog-cancel"]';
@@ -93,7 +94,9 @@ class BoardImport {
 	}
 
 	selectFileInBoardImportDialog(fileName) {
-		// Vuetify covers the native file input. `force` also skips the disabled check.
+		// The dialog shows the file input only for a source that is imported from a file.
+		cy.get(BoardImport.#edumapsSource).check();
+		// The native file input is hidden. `force` also skips the disabled check.
 		cy.get(BoardImport.#fileInput)
 			.should("not.be.disabled")
 			.selectFile(`cypress/fixtures/${fileName}`, { force: true });

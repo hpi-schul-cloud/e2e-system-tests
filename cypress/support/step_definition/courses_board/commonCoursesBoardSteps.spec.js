@@ -178,6 +178,10 @@ Then("I see an Etherpad element in the card titled {string}", (cardTitle) => {
 	board.seeEtherpadElementInCardWithTitle(cardTitle);
 });
 
+Then("I do not see a link element in the card titled {string}", (cardTitle) => {
+	board.doNotSeeLinkElementInCardWithTitle(cardTitle);
+});
+
 Then(
 	"I see a link element with the address {string} in the card titled {string}",
 	(address, cardTitle) => {
