@@ -27,9 +27,9 @@ When("I click on the button Import in the board import dialog", () => {
 });
 
 Then(
-	"I see the board import job has the status {string} within {int} seconds",
-	(status, timeoutInSeconds) => {
-		boardImport.seeBoardImportJobHasStatus(status, timeoutInSeconds);
+	"I see the report of the finished board import within {int} seconds",
+	(timeoutInSeconds) => {
+		boardImport.seeReportOfFinishedBoardImport(timeoutInSeconds);
 	}
 );
 
@@ -58,4 +58,30 @@ Then("I do not see a board import tile in the room", () => {
 
 When("I select the file {string} in the board import dialog", (fileName) => {
 	boardImport.selectFileInBoardImportDialog(fileName);
+});
+
+When(
+	"I open the import report of the board at position {string} in the room",
+	(position) => {
+		boardImport.openImportReportOfBoardInRoom(position);
+	}
+);
+
+Then("I see the board import report", () => {
+	boardImport.seeBoardImportReport();
+});
+
+Then(
+	"I see the card {string} with the result {string} in the board import report",
+	(cardTitle, result) => {
+		boardImport.seeCardWithResultInBoardImportReport(cardTitle, result);
+	}
+);
+
+When("I click on the button Close in the board import report", () => {
+	boardImport.closeBoardImportReport();
+});
+
+When("I click on the button Open board in the board import report", () => {
+	boardImport.clickOnOpenBoardInBoardImportReport();
 });

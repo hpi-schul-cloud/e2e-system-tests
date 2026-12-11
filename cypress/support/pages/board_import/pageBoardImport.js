@@ -2,7 +2,6 @@
 
 class BoardImport {
 	static #jobsUrl = "/api/v3/board-import/jobs";
-	static #finalStatuses = ["finished", "failed"];
 	static #gatewayErrorStatuses = [502, 503, 504];
 	static #importBoardButtonInRoom = '[data-testid="import-board-button"]';
 	static #importDialog = '[data-testid="board-import-dialog"]';
@@ -15,6 +14,11 @@ class BoardImport {
 	static #importError = '[data-testid="board-import-error"]';
 	static #jobTile = '[data-testid="board-import-job-tile"]';
 	static #notificationText = '[data-testid="alert-text"]';
+	static #importReportMenuAction = '[data-testid="kebab-menu-action-import-report"]';
+	static #reportDialog = '[data-testid="board-import-report-dialog"]';
+	static #reportRow = '[data-testid="board-import-report-row"]';
+	static #reportCloseButton = '[data-testid="board-import-report-close"]';
+	static #reportOpenBoardButton = '[data-testid="board-import-report-open-board"]';
 
 	waitForBoardImportApi() {
 		this.#waitForJobsRoute(12);
@@ -70,24 +74,19 @@ class BoardImport {
 		cy.reload();
 	}
 
-	seeBoardImportJobHasStatus(expectedStatus, timeoutInSeconds) {
-		// Polling sees a short-lived status only by chance, so only a final status is reliable.
-		expect(BoardImport.#finalStatuses).to.include(expectedStatus);
-		expect(timeoutInSeconds).to.be.a("number");
+	seeReportOfFinishedBoardImport(timeoutInSeconds) {
 		this.#seeBoardImportStartedWithoutError(timeoutInSeconds);
-		// A job with a final status never changes, so the test stops at once.
-		cy.get(BoardImport.#jobStatus, { timeout: timeoutInSeconds * 1000 })
-			.should(($status) => {
-				expect($status.attr("data-status")).to.be.oneOf(
-					BoardImport.#finalStatuses
-				);
-			})
-			.then(($status) => {
-				expect(
-					$status.attr("data-status"),
-					"status of the board import job"
-				).to.eq(expectedStatus);
-			});
+		// The report takes the place of the dialog when the import finishes. A failed import stays in the dialog.
+		cy.get(
+			`${BoardImport.#reportDialog}, ${BoardImport.#jobStatus}[data-status="failed"]`,
+			{ timeout: timeoutInSeconds * 1000 }
+		).then(($elements) => {
+			expect(
+				$elements.filter(BoardImport.#jobStatus).text().trim(),
+				"failure in the board import dialog"
+			).to.be.empty;
+		});
+		cy.get(BoardImport.#importDialog).should("not.exist");
 	}
 
 	seeBoardImportStarted() {
@@ -117,6 +116,33 @@ class BoardImport {
 	doNotSeeBoardImportJobTile() {
 		// A running import and a failed import both show as a tile.
 		cy.get(BoardImport.#jobTile).should("not.exist");
+	}
+
+	openImportReportOfBoardInRoom(position) {
+		cy.get(`[data-testid="board-dot-menu-${position}"]`).click();
+		cy.get(BoardImport.#importReportMenuAction).click();
+	}
+
+	seeBoardImportReport() {
+		cy.get(BoardImport.#reportDialog).should("be.visible");
+	}
+
+	seeCardWithResultInBoardImportReport(cardTitle, result) {
+		cy.contains(BoardImport.#reportRow, cardTitle).should(
+			"have.attr",
+			"data-result",
+			result
+		);
+	}
+
+	closeBoardImportReport() {
+		cy.get(BoardImport.#reportCloseButton).click();
+		cy.get(BoardImport.#reportDialog).should("not.exist");
+	}
+
+	clickOnOpenBoardInBoardImportReport() {
+		cy.get(BoardImport.#reportOpenBoardButton).click();
+		cy.get(BoardImport.#reportDialog).should("not.exist");
 	}
 
 	selectFileInBoardImportDialog(fileName) {

@@ -32,7 +32,12 @@ Feature: Board Import - To start the import of a board from an export file
         Then I see the notification that the import of the board '<board_title>' ended within 90 seconds
         Then I do not see a board import tile in the room
         Then I see the board '<board_title>' at position '0'
-        When I click on the board '<board_title>' in the room
+
+        # teacher opens the import report from the board tile and opens the board from the report
+        When I open the import report of the board at position '0' in the room
+        Then I see the board import report
+        Then I see the card '<report_card_title>' with the result 'adjusted' in the board import report
+        When I click on the button Open board in the board import report
         Then I see the page board details
         Then I see my room board is named '<board_title>'
         Then I see a card titled '<card_title>'
@@ -58,7 +63,8 @@ Feature: Board Import - To start the import of a board from an export file
         Then I do not see '<room_name>' on room overview page
 
         # The checks expect the content of the export file. The file is the export of our Edumaps test board.
+        # The card report_card_title has a password. The import leaves the password out and adds a note.
         @school_api_test
         Examples:
-            | teacher      | namespace | room_name            | file                   | board_title | first_column | fourth_column     | card_title | fourth_column_text              | formatted_card_title | list_item | image_card_title  | image_file_name | pdf_file_name           | video_file_name                         | qr_code_card_title | qr_code_address | team_text_card_title | h5p_file_name            | h5p_caption |
-            | teacher1_nbc | nbc       | CypressAut Room Name | edumaps-testboard.json | Testboard   | 💡 Basics    | Unsupported stuff | Colorful!  | Comments, likes and evaluations | Auswahl              | Zwei      | Logo in der Mitte | SVS.png         | 1853094538484257625.pdf | Screencast_From_2026-11-30_16-09-31.mp4 | Testbox            | https://fwu.de/ | Collaboration        | 11379516270189492021.h5p | Flashcards  |
+            | teacher      | namespace | room_name            | file                   | board_title | first_column | fourth_column     | card_title | fourth_column_text              | formatted_card_title | list_item | image_card_title  | image_file_name | pdf_file_name           | video_file_name                         | qr_code_card_title | qr_code_address | team_text_card_title | h5p_file_name            | h5p_caption | report_card_title   |
+            | teacher1_nbc | nbc       | CypressAut Room Name | edumaps-testboard.json | Testboard   | 💡 Basics    | Unsupported stuff | Colorful!  | Comments, likes and evaluations | Auswahl              | Zwei      | Logo in der Mitte | SVS.png         | 1853094538484257625.pdf | Screencast_From_2026-11-30_16-09-31.mp4 | Testbox            | https://fwu.de/ | Collaboration        | 11379516270189492021.h5p | Flashcards  | Password protection |
