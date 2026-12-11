@@ -13,6 +13,8 @@ class BoardImport {
 	static #closeButton = '[data-testid="board-import-dialog-cancel"]';
 	static #jobStatus = '[data-testid="board-import-job-status"]';
 	static #importError = '[data-testid="board-import-error"]';
+	static #jobTile = '[data-testid="board-import-job-tile"]';
+	static #notificationText = '[data-testid="alert-text"]';
 
 	waitForBoardImportApi() {
 		this.#waitForJobsRoute(12);
@@ -72,7 +74,29 @@ class BoardImport {
 		// Polling sees a short-lived status only by chance, so only a final status is reliable.
 		expect(BoardImport.#finalStatuses).to.include(expectedStatus);
 		expect(timeoutInSeconds).to.be.a("number");
-		// The dialog shows an error and no status when the start of the import fails.
+		this.#seeBoardImportStartedWithoutError(timeoutInSeconds);
+		// A job with a final status never changes, so the test stops at once.
+		cy.get(BoardImport.#jobStatus, { timeout: timeoutInSeconds * 1000 })
+			.should(($status) => {
+				expect($status.attr("data-status")).to.be.oneOf(
+					BoardImport.#finalStatuses
+				);
+			})
+			.then(($status) => {
+				expect(
+					$status.attr("data-status"),
+					"status of the board import job"
+				).to.eq(expectedStatus);
+			});
+	}
+
+	seeBoardImportStarted() {
+		// Before the start, the button Cancel of the form has the same test id as the button Close.
+		this.#seeBoardImportStartedWithoutError(30);
+	}
+
+	// The dialog shows an error and no status when the start of the import fails.
+	#seeBoardImportStartedWithoutError(timeoutInSeconds) {
 		cy.get(`${BoardImport.#jobStatus}, ${BoardImport.#importError}`, {
 			timeout: timeoutInSeconds * 1000,
 		}).then(($elements) => {
@@ -81,16 +105,18 @@ class BoardImport {
 				"error in the board import dialog"
 			).to.be.empty;
 		});
-		// A job with a final status never changes, so the test stops at once.
-		cy.get(BoardImport.#jobStatus, { timeout: timeoutInSeconds * 1000 })
-			.should(($status) => {
-				expect($status.text().trim()).to.be.oneOf(BoardImport.#finalStatuses);
-			})
-			.then(($status) => {
-				expect($status.text().trim(), "status of the board import job").to.eq(
-					expectedStatus
-				);
-			});
+	}
+
+	seeBoardImportEndedNotification(boardTitle, timeoutInSeconds) {
+		// The notification shows for 10 seconds only, so the test waits for it before other checks.
+		cy.contains(BoardImport.#notificationText, boardTitle, {
+			timeout: timeoutInSeconds * 1000,
+		}).should("be.visible");
+	}
+
+	doNotSeeBoardImportJobTile() {
+		// A running import and a failed import both show as a tile.
+		cy.get(BoardImport.#jobTile).should("not.exist");
 	}
 
 	selectFileInBoardImportDialog(fileName) {
