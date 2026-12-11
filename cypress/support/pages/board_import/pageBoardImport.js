@@ -15,6 +15,10 @@ class BoardImport {
 	static #importError = '[data-testid="board-import-error"]';
 	static #jobTile = '[data-testid="board-import-job-tile"]';
 	static #notificationText = '[data-testid="alert-text"]';
+	static #importReportMenuAction = '[data-testid="kebab-menu-action-import-report"]';
+	static #reportDialog = '[data-testid="board-import-report-dialog"]';
+	static #reportRow = '[data-testid="board-import-report-row"]';
+	static #reportOpenBoardButton = '[data-testid="board-import-report-open-board"]';
 
 	waitForBoardImportApi() {
 		this.#waitForJobsRoute(12);
@@ -117,6 +121,28 @@ class BoardImport {
 	doNotSeeBoardImportJobTile() {
 		// A running import and a failed import both show as a tile.
 		cy.get(BoardImport.#jobTile).should("not.exist");
+	}
+
+	openImportReportOfBoardInRoom(position) {
+		cy.get(`[data-testid="board-dot-menu-${position}"]`).click();
+		cy.get(BoardImport.#importReportMenuAction).click();
+	}
+
+	seeBoardImportReport() {
+		cy.get(BoardImport.#reportDialog).should("be.visible");
+	}
+
+	seeCardWithResultInBoardImportReport(cardTitle, result) {
+		cy.contains(BoardImport.#reportRow, cardTitle).should(
+			"have.attr",
+			"data-result",
+			result
+		);
+	}
+
+	clickOnOpenBoardInBoardImportReport() {
+		cy.get(BoardImport.#reportOpenBoardButton).click();
+		cy.get(BoardImport.#reportDialog).should("not.exist");
 	}
 
 	selectFileInBoardImportDialog(fileName) {
