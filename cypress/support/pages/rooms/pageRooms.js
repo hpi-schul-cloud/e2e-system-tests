@@ -65,6 +65,10 @@ class Rooms {
 	static #infoBoxContentRestriction = '[data-testid="share-options-table-header"]';
 	static #roomLockedMessage = '[data-testid="img-permission"]';
 	static #btnRoomDelete = '[data-testid="kebab-menu-action-delete"]';
+	static #roomDeleteDialogTitle = '[data-testid="room-delete-dialog-title"]';
+	static #roomDeleteDialogConfirm = '[data-testid="room-delete-confirm"]';
+	static #notificationText = '[data-testid="alert-text"]';
+	static #notificationAction = '[data-testid="alert-action"]';
 	static #noRoomsMessage = '[data-testid="empty-state"]';
 	static #inputInviteMembersForAllSchool =
 		'[data-testid="input-invite-participants-all-schools"]';
@@ -123,7 +127,8 @@ class Rooms {
 	}
 
 	verifyNoErrorAlert() {
-		cy.get(Rooms.#alertMessage).should("not.exist");
+		// Success notifications are allowed (grouped rooms confirm moves with an undo notification).
+		cy.get(".v-alert.text-error").should("not.exist");
 	}
 
 	deleteElementsWithText(textSelector, roomName) {
@@ -164,11 +169,8 @@ class Rooms {
 		// perform deletion inside detail view
 		cy.get(Rooms.#roomDetailFAB).should("be.visible").click();
 		cy.get(Rooms.#btnRoomDelete).should("be.visible").click();
-		cy.get(Rooms.#deletionConfirmationModalTitle).should("exist");
-		cy.get(Rooms.#confirmButtonOnModal).should("be.visible").click();
-
-		// wait for page update
-		cy.wait(2000);
+		this.confirmRoomDeletionInDialog();
+		this.deleteRoomNowFromNotification();
 
 		// recurse until all rooms with this name are deleted
 		cy.get("body").then(($body) => {
@@ -218,11 +220,8 @@ class Rooms {
 
 				cy.get(Rooms.#roomDetailFAB).should("be.visible").click();
 				cy.get(Rooms.#btnRoomDelete).should("be.visible").click();
-				cy.get(Rooms.#deletionConfirmationModalTitle).should("exist");
-				cy.get(Rooms.#confirmButtonOnModal).should("be.visible").click();
-
-				// wait for deletion to complete
-				cy.wait(1500);
+				this.confirmRoomDeletionInDialog();
+				this.deleteRoomNowFromNotification();
 
 				// reload and continue
 				cy.reload().then(() => {
@@ -477,6 +476,31 @@ class Rooms {
 	// - It then sorts the dialogs in descending order based on their z-index, so the dialog on top (with the highest z-index) comes first.
 	// - If there is only one dialog, it will automatically be selected as the highest.
 	// - The script then clicks on the dialog with the highest z-index, ensuring that the most visible dialog is interacted with.
+	// Deleting a room asks no confirmation: the room disappears and its notification offers undo for a few seconds.
+	seeRoomDeletionNotification() {
+		cy.get(Rooms.#notificationText).should("be.visible");
+		cy.get(Rooms.#notificationAction).should("be.visible");
+	}
+
+	// With room grouping, deleting a room asks first; the deletion can still be undone from its notification.
+	confirmRoomDeletionInDialog() {
+		cy.get(Rooms.#roomDeleteDialogTitle).should("be.visible");
+		cy.get(Rooms.#roomDeleteDialogConfirm).should("be.visible").click();
+		cy.get(Rooms.#roomDeleteDialogTitle).should("not.exist");
+	}
+
+	// Closing the notification deletes the room at once instead of after the undo delay.
+	deleteRoomNowFromNotification() {
+		cy.intercept("DELETE", "**/v3/rooms/*").as("deleteRoomRequest");
+		this.seeRoomDeletionNotification();
+		cy.get(Rooms.#notificationText)
+			.first()
+			.closest(".v-alert")
+			.find(".v-alert__close .v-btn")
+			.click();
+		cy.wait("@deleteRoomRequest").its("response.statusCode").should("eq", 204);
+	}
+
 	clickDeleteInConfirmationModal() {
 		cy.get(Rooms.#confirmButtonOnModal).first().click();
 	}

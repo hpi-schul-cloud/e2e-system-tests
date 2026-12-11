@@ -57,8 +57,9 @@ Feature: Board Import - To start the import of a board from a link
         When I click on the breadcrumb to navigate to the room detail page
         When I click on three dot menu in room page
         When I select the three dot menu action 'delete'
-        Then I see confirmation modal for deleting the room
-        When I click on delete button in confirmation modal
+        When I confirm the deletion in the room delete dialog
+        Then I see the notification that the room is being deleted
+        When I close the notification to delete the room at once
         Then I do not see '<room_name>' on room overview page
 
         # The checks expect the content of this TaskCards board. Do not change the board.
