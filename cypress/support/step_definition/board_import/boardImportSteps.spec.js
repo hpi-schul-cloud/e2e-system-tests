@@ -41,6 +41,21 @@ When("I reload the page", () => {
 	boardImport.reloadPage();
 });
 
+Then("I see that the board import has started", () => {
+	boardImport.seeBoardImportStarted();
+});
+
+Then(
+	"I see the notification that the import of the board {string} ended within {int} seconds",
+	(boardTitle, timeoutInSeconds) => {
+		boardImport.seeBoardImportEndedNotification(boardTitle, timeoutInSeconds);
+	}
+);
+
+Then("I do not see a board import tile in the room", () => {
+	boardImport.doNotSeeBoardImportJobTile();
+});
+
 When("I select the file {string} in the board import dialog", (fileName) => {
 	boardImport.selectFileInBoardImportDialog(fileName);
 });
