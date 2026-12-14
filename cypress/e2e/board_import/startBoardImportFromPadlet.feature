@@ -25,8 +25,8 @@ Feature: Board Import - To start the import of a board from a Padlet link
         Then I see the dialog to import a board
         When I enter the link '<columns_link>' in the board import dialog
         When I click on the button Import in the board import dialog
-        Then I see the board import job has the status 'finished' within 90 seconds
-        When I click on the button Close in the board import dialog
+        Then I see the report of the finished board import within 90 seconds
+        When I click on the button Close in the board import report
 
         # teacher imports the Padlet with the view Wall
         When I reload the page
@@ -34,8 +34,8 @@ Feature: Board Import - To start the import of a board from a Padlet link
         Then I see the dialog to import a board
         When I enter the link '<wall_link>' in the board import dialog
         When I click on the button Import in the board import dialog
-        Then I see the board import job has the status 'finished' within 90 seconds
-        When I click on the button Close in the board import dialog
+        Then I see the report of the finished board import within 90 seconds
+        When I click on the button Close in the board import report
 
         # teacher sees the columns and a card of the Padlet with the view Columns
         When I reload the page

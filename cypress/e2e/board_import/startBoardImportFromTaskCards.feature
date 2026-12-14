@@ -31,10 +31,10 @@ Feature: Board Import - To start the import of a board from a link
         When I click on the button Import in the board import dialog
 
         # the import worker processes the import job
-        Then I see the board import job has the status 'finished' within 90 seconds
+        Then I see the report of the finished board import within 90 seconds
 
         # teacher reloads the room page and sees the imported board
-        When I click on the button Close in the board import dialog
+        When I click on the button Close in the board import report
         When I reload the page
         Then I see the board '<board_title>' at position '0'
         When I click on the board '<board_title>' in the room
