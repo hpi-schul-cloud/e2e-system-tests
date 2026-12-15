@@ -14,6 +14,8 @@ class BoardImport {
 	static #importError = '[data-testid="board-import-error"]';
 	static #jobTile = '[data-testid="board-import-job-tile"]';
 	static #notificationText = '[data-testid="alert-text"]';
+	static #notification = ".v-alert";
+	static #notificationCloseButton = ".v-alert__close button";
 	static #importReportMenuAction = '[data-testid="kebab-menu-action-import-report"]';
 	static #reportDialog = '[data-testid="board-import-report-dialog"]';
 	static #reportRow = '[data-testid="board-import-report-row"]';
@@ -114,6 +116,14 @@ class BoardImport {
 		cy.contains(BoardImport.#notificationText, boardTitle, {
 			timeout: timeoutInSeconds * 1000,
 		}).should("be.visible");
+	}
+
+	// The notification with the button to show the report stays open. On a phone, it covers the buttons of the report.
+	closeBoardImportEndedNotification(boardTitle) {
+		cy.contains(BoardImport.#notification, boardTitle)
+			.find(BoardImport.#notificationCloseButton)
+			.click();
+		cy.contains(BoardImport.#notificationText, boardTitle).should("not.exist");
 	}
 
 	doNotSeeBoardImportJobTile() {

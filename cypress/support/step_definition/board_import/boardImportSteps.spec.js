@@ -52,6 +52,13 @@ Then(
 	}
 );
 
+When(
+	"I close the notification that the import of the board {string} ended",
+	(boardTitle) => {
+		boardImport.closeBoardImportEndedNotification(boardTitle);
+	}
+);
+
 Then("I do not see a board import tile in the room", () => {
 	boardImport.doNotSeeBoardImportJobTile();
 });

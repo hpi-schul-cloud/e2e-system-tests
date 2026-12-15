@@ -30,6 +30,7 @@ Feature: Board Import - To start the import of a board from an export file
         Then I see that the board import has started
         When I click on the button Close in the board import dialog
         Then I see the notification that the import of the board '<board_title>' ended within 90 seconds
+        When I close the notification that the import of the board '<board_title>' ended
         Then I do not see a board import tile in the room
         Then I see the board '<board_title>' at position '0'
 
