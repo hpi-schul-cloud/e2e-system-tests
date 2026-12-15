@@ -142,10 +142,10 @@ class BoardImport {
 		// The test id is on the overlay, which always covers the screen. The content is the dialog itself.
 		cy.get(`${BoardImport.#reportDialog} .v-overlay__content`).should(($content) => {
 			const rect = $content[0].getBoundingClientRect();
-			const { innerWidth, innerHeight } = $content[0].ownerDocument.defaultView;
+			const screen = BoardImport.#screenSizeOf($content[0]);
 
-			expect(rect.width, "width of the dialog").to.be.closeTo(innerWidth, 1);
-			expect(rect.height, "height of the dialog").to.be.closeTo(innerHeight, 1);
+			expect(rect.width, "width of the dialog").to.be.closeTo(screen.width, 1);
+			expect(rect.height, "height of the dialog").to.be.closeTo(screen.height, 1);
 		});
 	}
 
@@ -179,19 +179,26 @@ class BoardImport {
 		).and("have.length", 2);
 	}
 
+	// The size without the scrollbar of the page: the dialog does not cover the scrollbar.
+	static #screenSizeOf(element) {
+		const { clientWidth, clientHeight } = element.ownerDocument.documentElement;
+
+		return { width: clientWidth, height: clientHeight };
+	}
+
 	// Content that scrolls can be below the screen, so the vertical check is optional.
 	#seeInsideScreen(selector, { vertically = false } = {}) {
 		return cy.get(selector).should(($elements) => {
-			const { innerWidth, innerHeight } = $elements[0].ownerDocument.defaultView;
+			const screen = BoardImport.#screenSizeOf($elements[0]);
 
 			[...$elements].forEach((element) => {
 				const rect = element.getBoundingClientRect();
 
 				expect(rect.left, "left edge").to.be.at.least(0);
-				expect(rect.right, "right edge").to.be.at.most(innerWidth);
+				expect(rect.right, "right edge").to.be.at.most(screen.width);
 				if (vertically) {
 					expect(rect.top, "top edge").to.be.at.least(0);
-					expect(rect.bottom, "bottom edge").to.be.at.most(innerHeight);
+					expect(rect.bottom, "bottom edge").to.be.at.most(screen.height);
 				}
 			});
 		});
