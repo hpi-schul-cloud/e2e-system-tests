@@ -78,6 +78,26 @@ Then(
 	}
 );
 
+Then("I see the board import report on the full screen", () => {
+	boardImport.seeBoardImportReportOnFullScreen();
+});
+
+Then("I see the counts of the board import report one below the other", () => {
+	boardImport.seeCountsOfBoardImportReportOneBelowTheOther();
+});
+
+Then("I see the cards of the board import report as a list that fits the screen", () => {
+	boardImport.seeCardsOfBoardImportReportAsListThatFitsTheScreen();
+});
+
+Then("I see the cards of the board import report as a table", () => {
+	boardImport.seeCardsOfBoardImportReportAsTable();
+});
+
+Then("I see the buttons of the board import report on the screen", () => {
+	boardImport.seeButtonsOfBoardImportReportOnScreen();
+});
+
 When("I click on the button Close in the board import report", () => {
 	boardImport.closeBoardImportReport();
 });

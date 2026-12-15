@@ -33,10 +33,22 @@ Feature: Board Import - To start the import of a board from an export file
         Then I do not see a board import tile in the room
         Then I see the board '<board_title>' at position '0'
 
-        # teacher opens the import report from the board tile and opens the board from the report
+        # teacher opens the import report from the board tile
         When I open the import report of the board at position '0' in the room
         Then I see the board import report
         Then I see the card '<report_card_title>' with the result 'adjusted' in the board import report
+
+        # teacher reads the import report on a phone
+        When I change the screen to the size of a phone
+        Then I see the board import report on the full screen
+        Then I see the counts of the board import report one below the other
+        Then I see the cards of the board import report as a list that fits the screen
+        Then I see the card '<report_card_title>' with the result 'adjusted' in the board import report
+        Then I see the buttons of the board import report on the screen
+        When I change the screen back to the default size
+        Then I see the cards of the board import report as a table
+
+        # teacher opens the board from the report
         When I click on the button Open board in the board import report
         Then I see the page board details
         Then I see my room board is named '<board_title>'

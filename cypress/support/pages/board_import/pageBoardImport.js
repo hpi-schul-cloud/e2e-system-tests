@@ -17,6 +17,9 @@ class BoardImport {
 	static #importReportMenuAction = '[data-testid="kebab-menu-action-import-report"]';
 	static #reportDialog = '[data-testid="board-import-report-dialog"]';
 	static #reportRow = '[data-testid="board-import-report-row"]';
+	static #reportList = '[data-testid="board-import-report-list"]';
+	static #reportTable = '[data-testid="board-import-report-table"]';
+	static #reportCount = '[data-testid^="board-import-report-count-"]';
 	static #reportCloseButton = '[data-testid="board-import-report-close"]';
 	static #reportOpenBoardButton = '[data-testid="board-import-report-open-board"]';
 
@@ -133,6 +136,65 @@ class BoardImport {
 			"data-result",
 			result
 		);
+	}
+
+	seeBoardImportReportOnFullScreen() {
+		// The test id is on the overlay, which always covers the screen. The content is the dialog itself.
+		cy.get(`${BoardImport.#reportDialog} .v-overlay__content`).should(($content) => {
+			const rect = $content[0].getBoundingClientRect();
+			const { innerWidth, innerHeight } = $content[0].ownerDocument.defaultView;
+
+			expect(rect.width, "width of the dialog").to.be.closeTo(innerWidth, 1);
+			expect(rect.height, "height of the dialog").to.be.closeTo(innerHeight, 1);
+		});
+	}
+
+	seeCountsOfBoardImportReportOneBelowTheOther() {
+		this.#seeInsideScreen(BoardImport.#reportCount).and(($counts) => {
+			const rects = [...$counts].map((count) => count.getBoundingClientRect());
+
+			expect(rects, "counts").to.have.length(3);
+			rects.slice(1).forEach((rect, index) => {
+				expect(rect.top, "top of the count").to.be.at.least(rects[index].bottom);
+			});
+		});
+	}
+
+	seeCardsOfBoardImportReportAsListThatFitsTheScreen() {
+		cy.get(BoardImport.#reportList).should("be.visible");
+		cy.get(BoardImport.#reportTable).should("not.exist");
+		this.#seeInsideScreen(BoardImport.#reportRow);
+	}
+
+	seeCardsOfBoardImportReportAsTable() {
+		cy.get(BoardImport.#reportTable).should("be.visible");
+		cy.get(BoardImport.#reportList).should("not.exist");
+	}
+
+	seeButtonsOfBoardImportReportOnScreen() {
+		// `be.visible` is also true for an element that is outside of the screen.
+		this.#seeInsideScreen(
+			`${BoardImport.#reportCloseButton}, ${BoardImport.#reportOpenBoardButton}`,
+			{ vertically: true }
+		).and("have.length", 2);
+	}
+
+	// Content that scrolls can be below the screen, so the vertical check is optional.
+	#seeInsideScreen(selector, { vertically = false } = {}) {
+		return cy.get(selector).should(($elements) => {
+			const { innerWidth, innerHeight } = $elements[0].ownerDocument.defaultView;
+
+			[...$elements].forEach((element) => {
+				const rect = element.getBoundingClientRect();
+
+				expect(rect.left, "left edge").to.be.at.least(0);
+				expect(rect.right, "right edge").to.be.at.most(innerWidth);
+				if (vertically) {
+					expect(rect.top, "top edge").to.be.at.least(0);
+					expect(rect.bottom, "bottom edge").to.be.at.most(innerHeight);
+				}
+			});
+		});
 	}
 
 	closeBoardImportReport() {
