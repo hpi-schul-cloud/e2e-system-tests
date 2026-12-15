@@ -30,3 +30,11 @@ When("I go back to the previous page", () => {
 When("I click on element with data-testid {string}", (dataTestId) => {
 	globalActions.clickElementWithDataTestId(dataTestId);
 });
+
+When("I change the screen to the size of a phone", () => {
+	globalActions.changeScreenToPhoneSize();
+});
+
+When("I change the screen back to the default size", () => {
+	globalActions.changeScreenToDefaultSize();
+});

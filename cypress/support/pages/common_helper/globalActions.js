@@ -37,6 +37,14 @@ class GlobalActions {
 	goBackToPreviousPage() {
 		cy.go("back");
 	}
+
+	changeScreenToPhoneSize() {
+		cy.viewport(375, 667);
+	}
+
+	changeScreenToDefaultSize() {
+		cy.viewport(Cypress.config("viewportWidth"), Cypress.config("viewportHeight"));
+	}
 }
 
 export default GlobalActions;

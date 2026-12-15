@@ -14,9 +14,14 @@ class BoardImport {
 	static #importError = '[data-testid="board-import-error"]';
 	static #jobTile = '[data-testid="board-import-job-tile"]';
 	static #notificationText = '[data-testid="alert-text"]';
+	static #notification = ".v-alert";
+	static #notificationCloseButton = ".v-alert__close button";
 	static #importReportMenuAction = '[data-testid="kebab-menu-action-import-report"]';
 	static #reportDialog = '[data-testid="board-import-report-dialog"]';
 	static #reportRow = '[data-testid="board-import-report-row"]';
+	static #reportList = '[data-testid="board-import-report-list"]';
+	static #reportTable = '[data-testid="board-import-report-table"]';
+	static #reportCount = '[data-testid^="board-import-report-count-"]';
 	static #reportCloseButton = '[data-testid="board-import-report-close"]';
 	static #reportOpenBoardButton = '[data-testid="board-import-report-open-board"]';
 
@@ -113,6 +118,14 @@ class BoardImport {
 		}).should("be.visible");
 	}
 
+	// The notification with the button to show the report stays open. On a phone, it covers the buttons of the report.
+	closeBoardImportEndedNotification(boardTitle) {
+		cy.contains(BoardImport.#notification, boardTitle)
+			.find(BoardImport.#notificationCloseButton)
+			.click();
+		cy.contains(BoardImport.#notificationText, boardTitle).should("not.exist");
+	}
+
 	doNotSeeBoardImportJobTile() {
 		// A running import and a failed import both show as a tile.
 		cy.get(BoardImport.#jobTile).should("not.exist");
@@ -133,6 +146,97 @@ class BoardImport {
 			"data-result",
 			result
 		);
+	}
+
+	seeBoardImportReportOnFullScreen() {
+		// The test id is on the overlay, which always covers the screen. The content is the dialog itself.
+		cy.get(`${BoardImport.#reportDialog} .v-overlay__content`).should(($content) => {
+			const rect = $content[0].getBoundingClientRect();
+			const screen = BoardImport.#screenSizeOf($content[0]);
+
+			expect(rect.top, "top edge of the dialog").to.be.closeTo(0, 1);
+			expect(rect.left, "left edge of the dialog").to.be.closeTo(0, 1);
+			expect(rect.width, "width of the dialog").to.be.closeTo(screen.width, 1);
+			expect(rect.height, "height of the dialog").to.be.closeTo(screen.height, 1);
+		});
+	}
+
+	seeCountsOfBoardImportReportOneBelowTheOther() {
+		this.#seeInsideScreen(BoardImport.#reportCount).and(($counts) => {
+			const rects = [...$counts].map((count) => count.getBoundingClientRect());
+
+			expect(rects, "counts").to.have.length(3);
+			rects.slice(1).forEach((rect, index) => {
+				expect(rect.top, "top of the count").to.be.at.least(rects[index].bottom);
+			});
+		});
+	}
+
+	seeCardsOfBoardImportReportAsListThatFitsTheScreen() {
+		cy.get(BoardImport.#reportTable).should("not.exist");
+		this.#seeFirstReportRowIn(BoardImport.#reportList);
+		// A list entry keeps the width of the list also when its content is wider.
+		this.#seeInsideScreen(BoardImport.#reportRow).and(($rows) => {
+			[...$rows].forEach((row) => {
+				expect(
+					row.scrollWidth,
+					"width of the content of the entry"
+				).to.be.at.most(row.clientWidth);
+			});
+		});
+	}
+
+	seeCardsOfBoardImportReportAsTable() {
+		cy.get(BoardImport.#reportList).should("not.exist");
+		this.#seeFirstReportRowIn(BoardImport.#reportTable);
+	}
+
+	// The dialog scrolls its content, and the list or table can be higher than the screen.
+	// Cypress sees such an element as not visible, so the check uses one row.
+	#seeFirstReportRowIn(container) {
+		cy.get(`${container} ${BoardImport.#reportRow}`)
+			.first()
+			.scrollIntoView()
+			.should("be.visible");
+	}
+
+	seeButtonsOfBoardImportReportOnScreen() {
+		// The dialog is fixed, so `be.visible` also fails when the centre of a button is covered or off the screen.
+		cy.get(BoardImport.#reportCloseButton).should("be.visible");
+		cy.get(BoardImport.#reportOpenBoardButton).should("be.visible");
+		// The whole button must be on the screen, not only its centre.
+		this.#seeInsideScreen(
+			`${BoardImport.#reportCloseButton}, ${BoardImport.#reportOpenBoardButton}`,
+			{ vertically: true }
+		).and("have.length", 2);
+	}
+
+	// The size without the scrollbar of the page: the dialog does not cover the scrollbar.
+	static #screenSizeOf(element) {
+		const { clientWidth, clientHeight } = element.ownerDocument.documentElement;
+
+		return { width: clientWidth, height: clientHeight };
+	}
+
+	// Content that scrolls can be below the screen, so the vertical check is optional.
+	#seeInsideScreen(selector, { vertically = false } = {}) {
+		return cy.get(selector).should(($elements) => {
+			const screen = BoardImport.#screenSizeOf($elements[0]);
+
+			[...$elements].forEach((element) => {
+				const rect = element.getBoundingClientRect();
+
+				// A hidden element has a size of zero and is inside of every bound.
+				expect(rect.width, "width").to.be.greaterThan(0);
+				expect(rect.height, "height").to.be.greaterThan(0);
+				expect(rect.left, "left edge").to.be.at.least(0);
+				expect(rect.right, "right edge").to.be.at.most(screen.width);
+				if (vertically) {
+					expect(rect.top, "top edge").to.be.at.least(0);
+					expect(rect.bottom, "bottom edge").to.be.at.most(screen.height);
+				}
+			});
+		});
 	}
 
 	closeBoardImportReport() {
