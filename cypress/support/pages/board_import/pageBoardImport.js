@@ -144,6 +144,8 @@ class BoardImport {
 			const rect = $content[0].getBoundingClientRect();
 			const screen = BoardImport.#screenSizeOf($content[0]);
 
+			expect(rect.top, "top edge of the dialog").to.be.closeTo(0, 1);
+			expect(rect.left, "left edge of the dialog").to.be.closeTo(0, 1);
 			expect(rect.width, "width of the dialog").to.be.closeTo(screen.width, 1);
 			expect(rect.height, "height of the dialog").to.be.closeTo(screen.height, 1);
 		});
@@ -189,7 +191,10 @@ class BoardImport {
 	}
 
 	seeButtonsOfBoardImportReportOnScreen() {
-		// `be.visible` is also true for an element that is outside of the screen.
+		// The dialog is fixed, so `be.visible` also fails when the centre of a button is covered or off the screen.
+		cy.get(BoardImport.#reportCloseButton).should("be.visible");
+		cy.get(BoardImport.#reportOpenBoardButton).should("be.visible");
+		// The whole button must be on the screen, not only its centre.
 		this.#seeInsideScreen(
 			`${BoardImport.#reportCloseButton}, ${BoardImport.#reportOpenBoardButton}`,
 			{ vertically: true }
@@ -211,6 +216,9 @@ class BoardImport {
 			[...$elements].forEach((element) => {
 				const rect = element.getBoundingClientRect();
 
+				// A hidden element has a size of zero and is inside of every bound.
+				expect(rect.width, "width").to.be.greaterThan(0);
+				expect(rect.height, "height").to.be.greaterThan(0);
 				expect(rect.left, "left edge").to.be.at.least(0);
 				expect(rect.right, "right edge").to.be.at.most(screen.width);
 				if (vertically) {
