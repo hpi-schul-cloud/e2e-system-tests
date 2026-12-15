@@ -163,7 +163,15 @@ class BoardImport {
 	seeCardsOfBoardImportReportAsListThatFitsTheScreen() {
 		cy.get(BoardImport.#reportTable).should("not.exist");
 		this.#seeFirstReportRowIn(BoardImport.#reportList);
-		this.#seeInsideScreen(BoardImport.#reportRow);
+		// A list entry keeps the width of the list also when its content is wider.
+		this.#seeInsideScreen(BoardImport.#reportRow).and(($rows) => {
+			[...$rows].forEach((row) => {
+				expect(
+					row.scrollWidth,
+					"width of the content of the entry"
+				).to.be.at.most(row.clientWidth);
+			});
+		});
 	}
 
 	seeCardsOfBoardImportReportAsTable() {

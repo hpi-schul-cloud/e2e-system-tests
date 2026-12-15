@@ -41,10 +41,10 @@ Feature: Board Import - To start the import of a board from an export file
         # teacher reads the import report on a phone
         When I change the screen to the size of a phone
         Then I see the board import report on the full screen
+        Then I see the buttons of the board import report on the screen
         Then I see the counts of the board import report one below the other
         Then I see the cards of the board import report as a list that fits the screen
         Then I see the card '<report_card_title>' with the result 'adjusted' in the board import report
-        Then I see the buttons of the board import report on the screen
         When I change the screen back to the default size
         Then I see the cards of the board import report as a table
 
