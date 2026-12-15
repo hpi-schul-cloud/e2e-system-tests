@@ -161,15 +161,23 @@ class BoardImport {
 	}
 
 	seeCardsOfBoardImportReportAsListThatFitsTheScreen() {
-		// The dialog scrolls its content. Cypress sees an element outside of the scrolled area as not visible.
-		cy.get(BoardImport.#reportList).scrollIntoView().should("be.visible");
 		cy.get(BoardImport.#reportTable).should("not.exist");
+		this.#seeFirstReportRowIn(BoardImport.#reportList);
 		this.#seeInsideScreen(BoardImport.#reportRow);
 	}
 
 	seeCardsOfBoardImportReportAsTable() {
-		cy.get(BoardImport.#reportTable).scrollIntoView().should("be.visible");
 		cy.get(BoardImport.#reportList).should("not.exist");
+		this.#seeFirstReportRowIn(BoardImport.#reportTable);
+	}
+
+	// The dialog scrolls its content, and the list or table can be higher than the screen.
+	// Cypress sees such an element as not visible, so the check uses one row.
+	#seeFirstReportRowIn(container) {
+		cy.get(`${container} ${BoardImport.#reportRow}`)
+			.first()
+			.scrollIntoView()
+			.should("be.visible");
 	}
 
 	seeButtonsOfBoardImportReportOnScreen() {
